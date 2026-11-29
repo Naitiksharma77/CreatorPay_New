@@ -13,6 +13,8 @@ const chatsView = document.getElementById("tab-chats");
 const homePeopleList = document.getElementById("homePeopleList");
 const discoverPeopleList = document.getElementById("discoverPeopleList");
 const homePeopleCount = document.getElementById("homePeopleCount");
+const onlineStoriesRail = document.getElementById("onlineStoriesRail");
+const onlineStoriesCount = document.getElementById("onlineStoriesCount");
 const discoverSearchInput = document.getElementById("discoverSearchInput");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
 const chatsContent = document.getElementById("chatsContent");
@@ -25,6 +27,36 @@ function escapeHTML(value) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+function getSafeImageUrl(creator) {
+    const raw = creator && creator.profile_image;
+    if (typeof raw === "string") {
+        const trimmed = raw.trim();
+        if (trimmed.startsWith("https://") || trimmed.startsWith("http://") || trimmed.startsWith("/")) {
+            return trimmed;
+        }
+    }
+    return "";
+}
+
+function getInitials(name) {
+    const clean = String(name || "TK").trim();
+    if (!clean) return "TK";
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return clean.slice(0, 2).toUpperCase();
+}
+
+function makeHandle(name, id) {
+    const slug = String(name || "creator")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "")
+        .slice(0, 14);
+    const suffix = id ? String(id).replace(/[^a-z0-9]/gi, "").slice(0, 3) : "";
+    return `@${slug || "creator"}${suffix ? "_" + suffix : ""}`;
 }
 
 function getFavorites() {
@@ -77,12 +109,12 @@ window.toggleCardFav = function (event, creatorId) {
         if (svg) {
             if (isNowFav) {
                 btn.classList.add("is-fav");
-                svg.setAttribute("fill", "#2563EB");
-                svg.setAttribute("stroke", "#2563EB");
+                svg.setAttribute("fill", "#00AFF0");
+                svg.setAttribute("stroke", "#00AFF0");
             } else {
                 btn.classList.remove("is-fav");
                 svg.setAttribute("fill", "none");
-                svg.setAttribute("stroke", "#0F172A");
+                svg.setAttribute("stroke", "#F8FAFC");
             }
         }
     });
@@ -100,35 +132,72 @@ function getDisplayAge(creator) {
         const m = creator.bio.match(/\b(1[89]|[2-3][0-9])\b/);
         if (m) return m[1];
     }
-    return "25";
+    return "24";
+}
+
+function verifiedBadgeSVG() {
+    return `
+        <span class="of-verified-icon" title="18+ Verified Creator" aria-label="Verified Creator">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" fill="#00AFF0"></circle>
+                <path d="M8.5 12.2l2.4 2.4 4.8-5.1" stroke="#04131C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+        </span>
+    `;
 }
 
 function createProfileCardHTML(creator, index) {
     const favIds = getFavorites();
     const isFav = favIds.includes(String(creator.id));
-
-    const image =
-        (creator.profile_image && typeof creator.profile_image === "string" && creator.profile_image.startsWith("http"))
-            ? creator.profile_image
-            : "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80";
-
-    const name = (creator.name && creator.name.trim()) || "Member";
-    const bio = (creator.bio && creator.bio.trim()) || "Excited to meet lovely people, share meaningful stories and start great conversations.";
+    const image = getSafeImageUrl(creator);
+    const name = (creator.name && creator.name.trim()) || "Creator";
+    const initials = getInitials(name);
+    const handle = makeHandle(name, creator.id);
+    const age = getDisplayAge(creator);
+    const location = (creator.creator_location || creator.location || "").trim();
+    const languages = (creator.languages || "English · Hindi").trim();
+    const bio = (creator.bio && creator.bio.trim()) || "Private 1-on-1 chat, live voice conversations, and HD video calls with verified members.";
     const profileLink = `friend_profile.html?id=${encodeURIComponent(creator.id)}`;
     const animDelay = Math.min(index * 30, 220);
 
-    let tagsText = "Coffee & Conversation  ·  Fine Dining";
+    const metaBits = [handle, `${age}+`, location || languages].filter(Boolean).join(" · ");
+
+    let tagsText = "18+ Verified · Live Video · Private Chat";
     if (Array.isArray(creator.tags) && creator.tags.length > 0) {
-        tagsText = creator.tags.slice(0, 2).map((t) => String(t).trim()).join("  ·  ");
+        tagsText = creator.tags.slice(0, 3).map((t) => String(t).trim()).join("  ·  ");
     } else if (typeof creator.tags === "string" && creator.tags.trim()) {
-        tagsText = creator.tags.split(",").slice(0, 2).map((t) => t.trim()).join("  ·  ");
+        tagsText = creator.tags.split(",").slice(0, 3).map((t) => t.trim()).join("  ·  ");
     }
 
-    return `
-        <article class="roseia-card social-card" style="animation-delay: ${animDelay}ms;" onclick="window.location.href='${profileLink}'" role="button" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='${profileLink}'">
-            <div class="card-image-wrap">
-                <img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" class="card-image" style="object-position: 50% 20%;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80';">
+    const bannerImgHTML = image
+        ? `<img src="${escapeHTML(image)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';">`
+        : "";
 
+    const avatarImgHTML = image
+        ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span style="display:none; align-items:center; justify-content:center; width:100%; height:100%;">${escapeHTML(initials)}</span>`
+        : `<span>${escapeHTML(initials)}</span>`;
+
+    const mediaHTML = image
+        ? `
+            <img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" class="card-image" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">
+            <div class="of-media-fallback" style="display:none;">
+                <span style="font-size:34px; font-weight:800; color:#00AFF0;">${escapeHTML(initials)}</span>
+                <span>18+ Private Creator Profile</span>
+            </div>
+        `
+        : `
+            <div class="of-media-fallback">
+                <span style="font-size:34px; font-weight:800; color:#00AFF0;">${escapeHTML(initials)}</span>
+                <span>18+ Private Creator Profile</span>
+            </div>
+        `;
+
+    return `
+        <article class="of-creator-card roseia-card social-card" style="animation-delay: ${animDelay}ms;" onclick="window.location.href='${profileLink}'" role="button" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='${profileLink}'">
+            <div class="of-card-banner">
+                ${bannerImgHTML}
+                <div class="of-banner-scrim"></div>
+                <div class="of-banner-meta">18+ Verified Creator</div>
                 <button
                     type="button"
                     class="card-fav-btn ${isFav ? "is-fav" : ""}"
@@ -137,21 +206,36 @@ function createProfileCardHTML(creator, index) {
                     aria-label="Save ${escapeHTML(name)}"
                     title="Save profile"
                 >
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="${isFav ? "#2563EB" : "none"}" stroke="${isFav ? "#2563EB" : "#0F172A"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="${isFav ? "#00AFF0" : "none"}" stroke="${isFav ? "#00AFF0" : "#F8FAFC"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                     </svg>
                 </button>
+            </div>
 
-                <div class="card-image-overlay">
-                    <div class="card-overlay-left">
-                        <div class="card-overlay-name">${escapeHTML(name)}</div>
-                    </div>
+            <div class="of-card-profile-row">
+                <div class="of-avatar-wrap">
+                    ${avatarImgHTML}
+                </div>
+                <div class="of-tier-hint">Chat · Voice · HD Video</div>
+            </div>
+
+            <div class="of-identity-block">
+                <div class="of-name-row">
+                    <h2 class="of-creator-name">${escapeHTML(name)}</h2>
+                    ${verifiedBadgeSVG()}
+                </div>
+                <div class="of-handle-line">${escapeHTML(metaBits)}</div>
+                <p class="card-bio-text">${escapeHTML(bio)}</p>
+            </div>
+
+            <div class="of-media-frame">
+                ${mediaHTML}
+                <div class="of-media-scrim">
+                    <span class="of-media-caption">18+ Club · Private 1-on-1 Access</span>
                 </div>
             </div>
 
             <div class="card-content-wrap">
-                <p class="card-bio-text">${escapeHTML(bio)}</p>
-
                 <div class="card-tags-line">${escapeHTML(tagsText)}</div>
 
                 <div class="card-actions-row">
@@ -159,7 +243,7 @@ function createProfileCardHTML(creator, index) {
                         View Profile
                     </a>
                     <button type="button" class="btn-book-date" onclick="event.stopPropagation(); window.openVideoCallForCreator('${escapeHTML(creator.id)}');" aria-label="Video Call ${escapeHTML(name)}">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; flex-shrink: 0;" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true">
                             <polygon points="23 7 16 12 23 17 23 7"></polygon>
                             <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
                         </svg>
@@ -169,6 +253,44 @@ function createProfileCardHTML(creator, index) {
             </div>
         </article>
     `;
+}
+
+function renderStoriesRail() {
+    if (!onlineStoriesRail) return;
+    if (!Array.isArray(allCreators) || allCreators.length === 0) {
+        onlineStoriesRail.innerHTML = "";
+        if (onlineStoriesCount) onlineStoriesCount.textContent = "";
+        return;
+    }
+
+    if (onlineStoriesCount) {
+        onlineStoriesCount.textContent = `${allCreators.length} creators`;
+    }
+
+    onlineStoriesRail.innerHTML = allCreators
+        .slice(0, 14)
+        .map((creator) => {
+            const name = (creator.name && creator.name.trim()) || "Creator";
+            const firstName = name.split(/\s+/)[0];
+            const initials = getInitials(name);
+            const image = getSafeImageUrl(creator);
+            const profileLink = `friend_profile.html?id=${encodeURIComponent(creator.id)}`;
+            const innerHTML = image
+                ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span style="display:none;">${escapeHTML(initials)}</span>`
+                : `<span>${escapeHTML(initials)}</span>`;
+
+            return `
+                <a href="${profileLink}" class="story-creator-item" aria-label="View ${escapeHTML(name)}">
+                    <div class="story-avatar-ring">
+                        <div class="story-avatar-inner">
+                            ${innerHTML}
+                        </div>
+                    </div>
+                    <span class="story-creator-name">${escapeHTML(firstName)}</span>
+                </a>
+            `;
+        })
+        .join("");
 }
 
 window.openVideoCallForCreator = function (creatorId) {
@@ -234,17 +356,19 @@ function sortCreatorsByNewestFirst(list) {
 const sortFeaturedCreators = sortCreatorsByNewestFirst;
 
 function renderHomeFeed() {
+    renderStoriesRail();
+
     if (!homePeopleList) return;
 
     if (homePeopleCount) {
-        homePeopleCount.textContent = `${allCreators.length} people`;
+        homePeopleCount.textContent = `${allCreators.length} creators`;
     }
 
     if (allCreators.length === 0) {
         homePeopleList.innerHTML = `
             <div class="loading-state">
                 <span class="loading-spinner"></span>
-                <p>Loading curated profiles...</p>
+                <p>Loading creators...</p>
             </div>
         `;
         return;
@@ -341,8 +465,8 @@ function renderChatsFeed() {
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
                 </div>
-                <h3 class="empty-title">Unlock 1-on-1 Chat &amp; Calls</h3>
-                <p class="empty-desc">Activate a monthly membership starting at ₹9/month to chat, call, and connect across all creators.</p>
+                <h3 class="empty-title">Unlock 1-on-1 Chat &amp; HD Video</h3>
+                <p class="empty-desc">Activate a monthly membership starting at ₹9/month to chat, call, and video connect across all creators.</p>
                 <a href="pricing.html" class="empty-action-btn">View Membership Plans</a>
             </div>
         `;
@@ -358,7 +482,7 @@ function renderChatsFeed() {
                     </svg>
                 </div>
                 <h3 class="empty-title">Your membership is active</h3>
-                <p class="empty-desc">Connect with any creator from Explore to start your first private conversation.</p>
+                <p class="empty-desc">Tap any creator from Explore to start your first private chat or call.</p>
                 <button type="button" class="empty-action-btn" onclick="switchTab('explore')">Explore Creators</button>
             </div>
         `;
@@ -370,17 +494,23 @@ function renderChatsFeed() {
             ${connections
                 .map((conn) => {
                     const targetLink = `chat.html?id=${encodeURIComponent(conn.id)}`;
+                    const imgUrl = getSafeImageUrl(conn);
+                    const initials = getInitials(conn.name);
+                    const avatarInner = imgUrl
+                        ? `<img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(conn.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><div style="display:none; width:100%; height:100%; border-radius:50%; background:var(--tk-surface-2); border:2px solid var(--of-cyan); align-items:center; justify-content:center; font-weight:800; color:var(--of-cyan);">${escapeHTML(initials)}</div>`
+                        : `<div style="display:flex; width:100%; height:100%; border-radius:50%; background:var(--tk-surface-2); border:2px solid var(--of-cyan); align-items:center; justify-content:center; font-weight:800; color:var(--of-cyan);">${escapeHTML(initials)}</div>`;
+
                     return `
                         <div class="chat-row" onclick="window.location.href='${targetLink}'">
                             <div class="chat-avatar-wrap">
-                                <img src="${escapeHTML(conn.profile_image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80")}" alt="${escapeHTML(conn.name)}">
+                                ${avatarInner}
                             </div>
                             <div class="chat-info">
                                 <div class="chat-header-line">
                                     <span class="chat-name">${escapeHTML(conn.name)}</span>
-                                    <span class="chat-time">Membership Active</span>
+                                    <span class="chat-time">Unlocked</span>
                                 </div>
-                                <div class="chat-preview">Tap to continue your private conversation</div>
+                                <div class="chat-preview">Tap to continue your private 1-on-1 conversation</div>
                             </div>
                         </div>
                     `;
@@ -474,11 +604,15 @@ function renderFavoritesFeed() {
 
     if (favCreators.length === 0) {
         homePeopleList.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: #FFFFFF; border-radius: 20px; border: 1px solid #E2E8F0;">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" style="margin: 0 auto 14px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-                <h3 style="font-size: 18px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">No saved favorites yet</h3>
-                <p style="color: #64748B; font-size: 14px; margin-bottom: 18px;">Tap the heart icon on any creator card to save favorites here.</p>
-                <button type="button" onclick="switchTab('explore')" class="btn-book-date" style="display: inline-flex; width: auto; padding: 10px 22px;">Explore Profiles</button>
+            <div class="empty-chats-state" style="grid-column: 1 / -1;">
+                <div class="empty-chat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+                <h3 class="empty-title">No saved creators yet</h3>
+                <p class="empty-desc">Tap the heart icon on any creator card to save them to your club list.</p>
+                <button type="button" onclick="switchTab('explore')" class="empty-action-btn">Explore Creators</button>
             </div>
         `;
         return;
@@ -578,7 +712,7 @@ async function loadCreators() {
             renderChatsFeed();
         } else if (allCreators.length === 0 && homePeopleList) {
             homePeopleList.innerHTML = `
-                <div class="empty-chats-state">
+                <div class="empty-chats-state" style="grid-column: 1 / -1;">
                     <h3 class="empty-title">Loading profiles...</h3>
                     <p class="empty-desc">Connecting to Takora creators. Tap below to retry.</p>
                     <button class="empty-action-btn" onclick="loadCreators()">Refresh Profiles</button>

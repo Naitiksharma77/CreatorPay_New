@@ -31,10 +31,23 @@
     }
 
     function safeImageUrl(url) {
-        if (typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://") || url.startsWith("/"))) {
-            return url;
+        if (typeof url === "string") {
+            const trimmed = url.trim();
+            if (trimmed.startsWith("https://") || trimmed.startsWith("http://") || trimmed.startsWith("/")) {
+                return trimmed;
+            }
         }
-        return "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80";
+        return "";
+    }
+
+    function getInitials(name) {
+        const clean = String(name || "TK").trim();
+        if (!clean) return "TK";
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return clean.slice(0, 2).toUpperCase();
     }
 
     function formatDate(iso) {
@@ -169,14 +182,14 @@
                 position: fixed;
                 inset: 0;
                 z-index: 9500;
-                background: rgba(15, 23, 42, 0.52);
-                backdrop-filter: blur(8px);
-                -webkit-backdrop-filter: blur(8px);
+                background: rgba(0, 0, 0, 0.72);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
                 display: none;
                 align-items: center;
                 justify-content: center;
                 padding: 16px;
-                font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+                font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
             }
             .tk-modal-backdrop.open {
                 display: flex;
@@ -186,12 +199,12 @@
                 max-width: 440px;
                 max-height: 90vh;
                 overflow-y: auto;
-                background: #FFFFFF;
-                border: 1px solid #E2E8F0;
+                background: #14171F;
+                border: 1px solid rgba(255, 255, 255, 0.12);
                 border-radius: 22px;
                 padding: 24px;
-                box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
-                color: #0F172A;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+                color: #F8FAFC;
                 position: relative;
                 animation: tkModalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             }
@@ -210,45 +223,46 @@
                 margin-bottom: 16px;
             }
             .tk-modal-title {
+                font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
                 font-size: 20px;
                 font-weight: 800;
-                color: #0F172A;
+                color: #F8FAFC;
                 letter-spacing: -0.4px;
                 line-height: 1.2;
             }
             .tk-modal-sub {
                 font-size: 13px;
-                color: #64748B;
+                color: #94A3B8;
                 margin-top: 4px;
                 line-height: 1.45;
             }
             .tk-close-btn {
-                width: 36px;
-                height: 36px;
+                width: 40px;
+                height: 40px;
                 border-radius: 50%;
-                background: #F8FAFC;
-                border: 1px solid #E2E8F0;
-                color: #64748B;
+                background: #1C202B;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                color: #CBD5E1;
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
                 flex-shrink: 0;
-                transition: background 0.15s ease, color 0.15s ease;
+                transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
             }
             .tk-close-btn:hover {
-                background: #EFF6FF;
-                color: #2563EB;
-                border-color: #DBEAFE;
+                background: rgba(0, 175, 240, 0.14);
+                color: #00AFF0;
+                border-color: rgba(0, 175, 240, 0.35);
             }
             .tk-free-notice {
-                background: #EFF6FF;
-                border: 1px solid #DBEAFE;
+                background: rgba(0, 175, 240, 0.12);
+                border: 1px solid rgba(0, 175, 240, 0.28);
                 border-radius: 12px;
                 padding: 10px 14px;
                 font-size: 12.5px;
                 font-weight: 600;
-                color: #1D4ED8;
+                color: #E0F2FE;
                 margin-bottom: 16px;
                 display: flex;
                 align-items: center;
@@ -259,7 +273,7 @@
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 gap: 6px;
-                background: #F1F5F9;
+                background: #0A0C10;
                 padding: 4px;
                 border-radius: 12px;
                 margin-bottom: 18px;
@@ -271,14 +285,13 @@
                 border-radius: 9px;
                 font-size: 13.5px;
                 font-weight: 700;
-                color: #64748B;
+                color: #94A3B8;
                 cursor: pointer;
                 transition: all 0.15s ease;
             }
             .tk-tab-btn.active {
-                background: #FFFFFF;
-                color: #0F172A;
-                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+                background: #1C202B;
+                color: #F8FAFC;
             }
             .tk-field {
                 margin-bottom: 14px;
@@ -287,7 +300,7 @@
                 display: block;
                 font-size: 12.5px;
                 font-weight: 700;
-                color: #334155;
+                color: #CBD5E1;
                 margin-bottom: 6px;
             }
             .tk-field input {
@@ -295,23 +308,22 @@
                 min-height: 44px;
                 padding: 10px 14px;
                 border-radius: 12px;
-                border: 1px solid #E2E8F0;
-                background: #F8FAFC;
-                color: #0F172A;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: #0A0C10;
+                color: #F8FAFC;
                 font-size: 14px;
                 outline: none;
-                transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+                transition: border-color 0.15s ease, box-shadow 0.15s ease;
             }
             .tk-field input:focus {
-                background: #FFFFFF;
-                border-color: #2563EB;
-                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+                border-color: #00AFF0;
+                box-shadow: 0 0 0 3px rgba(0, 175, 240, 0.18);
             }
             .tk-error-box {
                 display: none;
-                background: #FEF2F2;
-                border: 1px solid #FECACA;
-                color: #B91C1C;
+                background: rgba(239, 68, 68, 0.12);
+                border: 1px solid rgba(239, 68, 68, 0.35);
+                color: #FECACA;
                 border-radius: 12px;
                 padding: 10px 12px;
                 font-size: 12.5px;
@@ -324,14 +336,14 @@
             }
             .tk-primary-btn {
                 width: 100%;
-                min-height: 46px;
+                min-height: 48px;
                 padding: 12px 18px;
-                border-radius: 14px;
+                border-radius: 999px;
                 border: none;
-                background: #2563EB;
-                color: #FFFFFF;
+                background: #00AFF0;
+                color: #04131C;
                 font-size: 14.5px;
-                font-weight: 700;
+                font-weight: 800;
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
@@ -339,10 +351,9 @@
                 gap: 8px;
                 text-decoration: none;
                 transition: background 0.15s ease, transform 0.15s ease;
-                box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
             }
             .tk-primary-btn:hover:not(:disabled) {
-                background: #1D4ED8;
+                background: #22C0FA;
             }
             .tk-primary-btn:active:not(:disabled) {
                 transform: scale(0.985);
@@ -353,14 +364,14 @@
             }
             .tk-secondary-btn {
                 width: 100%;
-                min-height: 42px;
+                min-height: 44px;
                 padding: 10px 16px;
-                border-radius: 12px;
-                border: 1px solid #E2E8F0;
-                background: #FFFFFF;
-                color: #0F172A;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: #1C202B;
+                color: #F8FAFC;
                 font-size: 13.5px;
-                font-weight: 650;
+                font-weight: 700;
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
@@ -370,35 +381,35 @@
                 transition: background 0.15s ease, border-color 0.15s ease;
             }
             .tk-secondary-btn:hover {
-                background: #F8FAFC;
-                border-color: #CBD5E1;
+                background: #252B3B;
+                border-color: rgba(0, 175, 240, 0.35);
             }
             .tk-danger-btn {
                 width: 100%;
-                min-height: 42px;
+                min-height: 44px;
                 padding: 10px 16px;
-                border-radius: 12px;
-                border: 1px solid #FECACA;
-                background: #FEF2F2;
-                color: #B91C1C;
+                border-radius: 999px;
+                border: 1px solid rgba(239, 68, 68, 0.35);
+                background: rgba(239, 68, 68, 0.12);
+                color: #FCA5A5;
                 font-size: 13.5px;
                 font-weight: 700;
                 cursor: pointer;
                 transition: background 0.15s ease;
             }
             .tk-danger-btn:hover {
-                background: #FEE2E2;
+                background: rgba(239, 68, 68, 0.2);
             }
             .tk-sub-panel {
-                background: #F8FAFC;
-                border: 1px solid #E2E8F0;
+                background: #0A0C10;
+                border: 1px solid rgba(255, 255, 255, 0.10);
                 border-radius: 16px;
                 padding: 16px;
                 margin-bottom: 16px;
             }
             .tk-sub-panel.active-blue {
-                background: #EFF6FF;
-                border-color: #DBEAFE;
+                background: rgba(0, 175, 240, 0.10);
+                border-color: rgba(0, 175, 240, 0.32);
             }
             .tk-sub-top {
                 display: flex;
@@ -408,24 +419,25 @@
                 margin-bottom: 10px;
             }
             .tk-plan-name {
+                font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
                 font-size: 17px;
                 font-weight: 800;
-                color: #0F172A;
+                color: #F8FAFC;
             }
             .tk-status-text {
                 font-size: 12px;
                 font-weight: 700;
-                color: #16A34A;
+                color: #34D399;
             }
             .tk-status-text.warn {
-                color: #D97706;
+                color: #FBBF24;
             }
             .tk-status-text.muted {
-                color: #64748B;
+                color: #94A3B8;
             }
             .tk-meta-line {
                 font-size: 12.5px;
-                color: #64748B;
+                color: #94A3B8;
                 line-height: 1.5;
                 font-variant-numeric: tabular-nums;
             }
@@ -436,8 +448,8 @@
                 margin-top: 12px;
             }
             .tk-cap-item {
-                background: #FFFFFF;
-                border: 1px solid #E2E8F0;
+                background: #14171F;
+                border: 1px solid rgba(255, 255, 255, 0.08);
                 border-radius: 10px;
                 padding: 8px 6px;
                 text-align: center;
@@ -446,9 +458,9 @@
                 color: #64748B;
             }
             .tk-cap-item.enabled {
-                border-color: #BFDBFE;
-                color: #1D4ED8;
-                background: #FFFFFF;
+                border-color: rgba(0, 175, 240, 0.35);
+                color: #00AFF0;
+                background: rgba(0, 175, 240, 0.08);
             }
             .tk-history-list {
                 display: flex;
@@ -462,8 +474,8 @@
                 justify-content: space-between;
                 gap: 10px;
                 padding: 10px 12px;
-                background: #F8FAFC;
-                border: 1px solid #E2E8F0;
+                background: #0A0C10;
+                border: 1px solid rgba(255, 255, 255, 0.08);
                 border-radius: 12px;
                 font-size: 12.5px;
                 font-variant-numeric: tabular-nums;
@@ -472,45 +484,46 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                min-height: 36px;
-                padding: 6px 12px;
-                border-radius: 10px;
-                border: 1px solid #DBEAFE;
-                background: #EFF6FF;
-                color: #1D4ED8;
+                min-height: 38px;
+                padding: 7px 14px;
+                border-radius: 999px;
+                border: 1px solid rgba(0, 175, 240, 0.35);
+                background: rgba(0, 175, 240, 0.12);
+                color: #00AFF0;
                 font-size: 12.5px;
-                font-weight: 700;
+                font-weight: 800;
                 cursor: pointer;
                 white-space: nowrap;
                 flex-shrink: 0;
                 transition: all 0.15s ease;
             }
             .tk-header-auth-btn:hover {
-                background: #DBEAFE;
+                background: rgba(0, 175, 240, 0.22);
             }
             .tk-header-auth-btn.solid {
-                background: #2563EB;
-                border-color: #2563EB;
-                color: #FFFFFF;
+                background: #00AFF0;
+                border-color: #00AFF0;
+                color: #04131C;
             }
             .tk-header-auth-btn.solid:hover {
-                background: #1D4ED8;
+                background: #22C0FA;
             }
             .tk-toast {
                 position: fixed;
                 bottom: 84px;
                 left: 50%;
                 transform: translateX(-50%) translateY(16px);
-                background: #0F172A;
-                color: #FFFFFF;
+                background: #1C202B;
+                border: 1px solid rgba(0, 175, 240, 0.35);
+                color: #F8FAFC;
                 padding: 11px 18px;
-                border-radius: 14px;
+                border-radius: 999px;
                 font-size: 13px;
-                font-weight: 600;
+                font-weight: 700;
                 z-index: 9999;
                 opacity: 0;
                 pointer-events: none;
-                box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
                 transition: opacity 0.2s ease, transform 0.2s ease;
                 max-width: calc(100vw - 32px);
                 text-align: center;
@@ -520,7 +533,8 @@
                 transform: translateX(-50%) translateY(0);
             }
             .tk-toast.error {
-                background: #B91C1C;
+                background: #991B1B;
+                border-color: rgba(252, 165, 165, 0.4);
             }
             .tk-call-room {
                 text-align: center;
@@ -532,7 +546,8 @@
                 aspect-ratio: 4/3;
                 border-radius: 18px;
                 overflow: hidden;
-                background: #0F172A;
+                background: #0A0C10;
+                border: 1px solid rgba(255, 255, 255, 0.10);
                 margin-bottom: 16px;
                 display: flex;
                 align-items: center;
@@ -552,8 +567,8 @@
                 height: 128px;
                 border-radius: 12px;
                 overflow: hidden;
-                border: 2px solid #FFFFFF;
-                background: #1E293B;
+                border: 2px solid #00AFF0;
+                background: #14171F;
                 object-fit: cover;
             }
             .tk-call-avatar-ring {
@@ -562,8 +577,15 @@
                 border-radius: 50%;
                 margin: 8px auto 14px;
                 padding: 3px;
-                border: 3px solid #2563EB;
+                border: 3px solid #00AFF0;
                 overflow: hidden;
+                background: #1C202B;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #00AFF0;
+                font-size: 28px;
+                font-weight: 800;
             }
             .tk-call-avatar-ring img {
                 width: 100%;
@@ -572,9 +594,9 @@
                 border-radius: 50%;
             }
             .tk-call-timer {
-                font-size: 15px;
-                font-weight: 700;
-                color: #2563EB;
+                font-size: 16px;
+                font-weight: 800;
+                color: #00AFF0;
                 font-variant-numeric: tabular-nums;
                 margin: 6px 0 14px;
             }
@@ -582,36 +604,37 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                gap: 14px;
+                gap: 12px;
                 margin-top: 14px;
+                flex-wrap: wrap;
             }
             .tk-call-ctrl-btn {
                 min-width: 54px;
                 height: 48px;
-                padding: 0 16px;
-                border-radius: 14px;
-                border: 1px solid #E2E8F0;
-                background: #F8FAFC;
-                color: #0F172A;
+                padding: 0 18px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: #1C202B;
+                color: #F8FAFC;
                 font-size: 13px;
                 font-weight: 700;
                 cursor: pointer;
             }
             .tk-call-ctrl-btn.active {
-                background: #EFF6FF;
-                border-color: #2563EB;
-                color: #1D4ED8;
+                background: rgba(0, 175, 240, 0.14);
+                border-color: #00AFF0;
+                color: #00AFF0;
             }
             .tk-call-end-btn {
                 min-width: 112px;
                 height: 48px;
-                padding: 0 20px;
-                border-radius: 14px;
+                padding: 0 22px;
+                border-radius: 999px;
                 border: none;
                 background: #DC2626;
                 color: #FFFFFF;
                 font-size: 13.5px;
-                font-weight: 700;
+                font-weight: 800;
                 cursor: pointer;
             }
         `;
@@ -864,9 +887,9 @@
                     ? `${escapeHTML(sub.planName || "")} AutoPay Mandate Pending`
                     : "No active monthly membership yet";
                 sheetAuthSection.innerHTML = `
-                    <div style="margin-top:16px; padding:14px; border-radius:14px; background:#F8FAFC; border:1px solid #E2E8F0;">
-                        <div style="font-size:12px; font-weight:700; color:#64748B; margin-bottom:4px;">Membership Status</div>
-                        <div style="font-size:14px; font-weight:700; color:#0F172A;">${statusText}</div>
+                    <div style="margin-top:16px; padding:14px; border-radius:14px; background:#0A0C10; border:1px solid rgba(255,255,255,0.10);">
+                        <div style="font-size:12px; font-weight:700; color:#94A3B8; margin-bottom:4px;">Membership Status</div>
+                        <div style="font-size:14px; font-weight:700; color:#F8FAFC;">${statusText}</div>
                     </div>
                     <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
                         <a href="pricing.html" class="tk-primary-btn">
@@ -883,9 +906,9 @@
                 const planLine = `${escapeHTML(sub.planName)} Plan (₹${escapeHTML(sub.priceInr)}/month)${sub.cancelAtPeriodEnd ? " · Cancels " + formatDate(sub.currentEnd) : ""}`;
                 const showSignOut = !isGuestAccount(authState.user);
                 sheetAuthSection.innerHTML = `
-                    <div style="margin-top:16px; padding:14px; border-radius:14px; background:#EFF6FF; border:1px solid #DBEAFE;">
-                        <div style="font-size:12px; font-weight:700; color:#1D4ED8; margin-bottom:4px;">Membership Status</div>
-                        <div style="font-size:14px; font-weight:700; color:#0F172A;">${planLine}</div>
+                    <div style="margin-top:16px; padding:14px; border-radius:14px; background:rgba(0,175,240,0.12); border:1px solid rgba(0,175,240,0.28);">
+                        <div style="font-size:12px; font-weight:700; color:#00AFF0; margin-bottom:4px;">Membership Status</div>
+                        <div style="font-size:14px; font-weight:700; color:#F8FAFC;">${planLine}</div>
                     </div>
                     <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
                         <button type="button" class="tk-primary-btn" onclick="if(window.toggleProfileSheet)toggleProfileSheet(); window.TakoraAuth.openAccountModal()">
@@ -895,7 +918,7 @@
                             Upgrade or Compare Plans
                         </a>
                         ${showSignOut ? `
-                            <button type="button" class="tk-secondary-btn" style="color:#64748B;" onclick="window.TakoraAuth.logout()">
+                            <button type="button" class="tk-secondary-btn" style="color:#94A3B8;" onclick="window.TakoraAuth.logout()">
                                 Sign Out
                             </button>
                         ` : ""}
@@ -964,7 +987,7 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
-                <div style="padding:20px; text-align:center; color:#64748B; font-size:13.5px;">Loading membership details...</div>
+                <div style="padding:20px; text-align:center; color:#94A3B8; font-size:13.5px;">Loading membership details...</div>
             </div>
         `;
         backdrop.classList.add("open");
@@ -1039,8 +1062,8 @@
                     </a>
                     ${canCancelAutoPay ? `
                         <button type="button" id="tkCancelAutoPayBtn" class="tk-danger-btn">Cancel Subscription</button>
-                        <div id="tkCancelConfirmWrap" style="display:none; background:#FEF2F2; border:1px solid #FECACA; border-radius:12px; padding:12px;">
-                            <div style="font-size:12.5px; color:#991B1B; font-weight:600; margin-bottom:10px;">
+                        <div id="tkCancelConfirmWrap" style="display:none; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); border-radius:12px; padding:12px;">
+                            <div style="font-size:12.5px; color:#FECACA; font-weight:600; margin-bottom:10px;">
                                 Confirm cancellation of your ${escapeHTML(sub.planName)} Plan? Future automatic AutoPay renewals will stop after your current cycle, and you keep access until ${formatDate(sub.currentEnd)}.
                             </div>
                             <div style="display:flex; gap:8px;">
@@ -1051,25 +1074,25 @@
                     ` : ""}
                 </div>
 
-                <div style="border-top:1px solid #E2E8F0; padding-top:14px; margin-bottom:14px;">
-                    <div style="font-size:13px; font-weight:700; color:#0F172A; margin-bottom:8px;">Subscription Payment History</div>
+                <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:14px; margin-bottom:14px;">
+                    <div style="font-size:13px; font-weight:700; color:#F8FAFC; margin-bottom:8px;">Subscription Payment History</div>
                     ${payments.length === 0
-                        ? `<div style="font-size:12.5px; color:#64748B;">No subscription payments recorded yet.</div>`
+                        ? `<div style="font-size:12.5px; color:#94A3B8;">No subscription payments recorded yet.</div>`
                         : `<div class="tk-history-list">
                             ${payments.slice(0, 6).map((p) => `
                                 <div class="tk-history-row">
                                     <div>
-                                        <div style="font-weight:700; color:#0F172A;">${escapeHTML((p.plan_code || "plan").toUpperCase())} · ₹${escapeHTML(p.amount_inr || 0)}</div>
-                                        <div style="font-size:11.5px; color:#64748B;">${formatDate(p.paid_at || p.created_at)}${p.razorpay_payment_id ? ` · ${escapeHTML(p.razorpay_payment_id)}` : ""}</div>
+                                        <div style="font-weight:700; color:#F8FAFC;">${escapeHTML((p.plan_code || "plan").toUpperCase())} · ₹${escapeHTML(p.amount_inr || 0)}</div>
+                                        <div style="font-size:11.5px; color:#94A3B8;">${formatDate(p.paid_at || p.created_at)}${p.razorpay_payment_id ? ` · ${escapeHTML(p.razorpay_payment_id)}` : ""}</div>
                                     </div>
-                                    <span style="font-weight:700; color:${p.status === "captured" ? "#16A34A" : "#B91C1C"}; text-transform:capitalize;">${escapeHTML(p.status || "recorded")}</span>
+                                    <span style="font-weight:700; color:${p.status === "captured" ? "#34D399" : "#FCA5A5"}; text-transform:capitalize;">${escapeHTML(p.status || "recorded")}</span>
                                 </div>
                             `).join("")}
                         </div>`
                     }
                 </div>
 
-                ${!isGuestAccount(authState.user) ? `<button type="button" id="tkLogoutBtn" class="tk-secondary-btn" style="color:#64748B;">Sign Out</button>` : ""}
+                ${!isGuestAccount(authState.user) ? `<button type="button" id="tkLogoutBtn" class="tk-secondary-btn" style="color:#94A3B8;">Sign Out</button>` : ""}
             </div>
         `;
 
@@ -1147,7 +1170,7 @@
                 <div class="tk-sub-panel active-blue">
                     <div class="tk-sub-top">
                         <span class="tk-plan-name">${target.name} Plan</span>
-                        <span style="font-size:20px; font-weight:800; color:#2563EB;">₹${target.price}<span style="font-size:12px; font-weight:600; color:#64748B;">/month</span></span>
+                        <span style="font-size:20px; font-weight:800; color:#00AFF0;">₹${target.price}<span style="font-size:12px; font-weight:600; color:#94A3B8;">/month</span></span>
                     </div>
                     <p class="tk-meta-line">${escapeHTML(message || target.summary)}</p>
                 </div>
@@ -1175,6 +1198,14 @@
         const name = (creator && creator.name) || "Creator";
         const avatar = safeImageUrl(creator && creator.profile_image);
 
+        const initials = getInitials(name);
+        const videoAvatarMarkup = avatar
+            ? `<img src="${escapeHTML(avatar)}" alt="${escapeHTML(name)}" class="remote-photo" referrerpolicy="no-referrer" onerror="this.style.display='none';">`
+            : `<span style="font-size:40px; font-weight:800; color:#00AFF0;">${escapeHTML(initials)}</span>`;
+        const voiceAvatarMarkup = avatar
+            ? `<img src="${escapeHTML(avatar)}" alt="${escapeHTML(name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span style="display:none;">${escapeHTML(initials)}</span>`
+            : `<span>${escapeHTML(initials)}</span>`;
+
         backdrop.innerHTML = `
             <div class="tk-modal-card" id="tkCallActiveFlag" role="dialog" aria-modal="true">
                 <div class="tk-modal-head">
@@ -1190,16 +1221,16 @@
                 <div class="tk-call-room">
                     ${isVideo ? `
                         <div class="tk-call-video-stage">
-                            <img src="${escapeHTML(avatar)}" alt="${escapeHTML(name)}" class="remote-photo">
+                            ${videoAvatarMarkup}
                             <video id="tkLocalVideoPreview" class="tk-call-local-pip" autoplay muted playsinline></video>
                         </div>
                     ` : `
                         <div class="tk-call-avatar-ring">
-                            <img src="${escapeHTML(avatar)}" alt="${escapeHTML(name)}">
+                            ${voiceAvatarMarkup}
                         </div>
                     `}
-                    <div style="font-size:18px; font-weight:800; color:#0F172A;">${escapeHTML(name)}</div>
-                    <div id="tkCallStatusNote" style="font-size:12.5px; color:#64748B; margin-top:4px;">Initializing encrypted media stream...</div>
+                    <div style="font-size:18px; font-weight:800; color:#F8FAFC;">${escapeHTML(name)}</div>
+                    <div id="tkCallStatusNote" style="font-size:12.5px; color:#94A3B8; margin-top:4px;">Initializing encrypted media stream...</div>
                     <div id="tkCallTimer" class="tk-call-timer">00:00</div>
 
                     <div class="tk-call-controls">

@@ -89,6 +89,11 @@
       "userId": "v_mvb2b0vn_ufptm4",
       "date": "2026-11-24",
       "timestamp": "2026-11-24T07:25:54.474Z"
+    },
+    {
+      "userId": "v_mvb2b0vn_ufptm4",
+      "date": "2026-11-29",
+      "timestamp": "2026-11-29T11:55:03.068Z"
     }
   ],
   "active_sessions": {
@@ -101,7 +106,7 @@
     },
     "v_anon": {
       "visitorId": "v_anon",
-      "lastSeen": "2026-11-23T02:18:33.905Z",
+      "lastSeen": "2026-11-29T12:01:33.733Z",
       "page": "pricing.html",
       "creatorId": null,
       "source": "Direct"
@@ -179,6 +184,13 @@
     "s_mwudervt_v240hn": {
       "visitorId": "v_mvb2b0vn_ufptm4",
       "lastSeen": "2026-11-24T07:30:54.490Z",
+      "page": "creator_home.html",
+      "creatorId": null,
+      "source": "Google"
+    },
+    "s_mx1s2d7u_j4f7tl": {
+      "visitorId": "v_mvb2b0vn_ufptm4",
+      "lastSeen": "2026-11-29T11:58:03.070Z",
       "page": "creator_home.html",
       "creatorId": null,
       "source": "Google"
@@ -984,6 +996,22 @@
       "source": "Google",
       "referrer": "https://aistudio.google.com/",
       "timestamp": "2026-11-24T07:25:54.474Z"
+    },
+    {
+      "id": "evt_1795953693733_251418",
+      "type": "checkout_initiated",
+      "visitorId": "v_anon",
+      "sessionId": null,
+      "isNewVisitor": false,
+      "page": "pricing.html",
+      "title": "",
+      "creatorId": null,
+      "creatorName": "Premium Plan",
+      "buttonName": null,
+      "amount": 99,
+      "source": "Direct",
+      "referrer": "",
+      "timestamp": "2026-11-29T12:01:33.733Z"
     }
   ],
   "pending_orders": {
@@ -1390,8 +1418,46 @@
     }
   },
   "bookings": [],
-  "users": [],
-  "subscriptions": [],
+  "users": [
+    {
+      "id": "usr_1795953691417_c61590fd",
+      "name": "Takora Visitor",
+      "email": "guest_1795953691417_c61590fd@member.takora.local",
+      "phone": "",
+      "password_hash": "c641e699e0d00bdbaacbda3ae5bda86e2a6eafd55d4e1984cbed577960403227175473b8b00ebf20322eb9fc8d038dc333b6c504077d61ecd758002a7525b122",
+      "password_salt": "0c1fb8c3243d633dfcd535e2b8f293eb",
+      "role": "user",
+      "has_access": false,
+      "status": "active",
+      "razorpay_customer_id": "",
+      "created_at": "2026-11-29T12:01:31.417Z",
+      "updated_at": "2026-11-29T12:01:31.417Z"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "sub_1795953693531_40af35",
+      "created_at": "2026-11-29T12:01:33.531Z",
+      "updated_at": "2026-11-29T12:01:33.531Z",
+      "user_id": "usr_1795953691417_c61590fd",
+      "user_email": "guest_1795953691417_c61590fd@member.takora.local",
+      "plan_code": "premium",
+      "plan_name": "Premium",
+      "amount_inr": 99,
+      "razorpay_plan_id": "plan_U3BCE0P2VcVEp1",
+      "razorpay_subscription_id": "sub_U5z37ROC0eJaJ4",
+      "razorpay_customer_id": "",
+      "status": "created",
+      "payment_verification_status": "pending",
+      "has_access": false,
+      "cancel_at_period_end": false,
+      "current_start": null,
+      "current_end": null,
+      "next_billing_date": null,
+      "short_url": "https://rzp.io/rzp/aA6ItiD",
+      "superseded_subscription_id": ""
+    }
+  ],
   "subscription_payments": [],
   "webhook_events": [],
   "interaction_sessions": [],
@@ -1404,7 +1470,7 @@
       "period": "monthly",
       "interval_count": 1,
       "currency": "INR",
-      "updated_at": "2026-11-24T07:31:03.745Z",
+      "updated_at": "2026-11-29T12:01:25.143Z",
       "created_at": "2026-11-23T02:30:36.664Z"
     },
     "pro": {
@@ -1415,7 +1481,7 @@
       "period": "monthly",
       "interval_count": 1,
       "currency": "INR",
-      "updated_at": "2026-11-24T07:31:04.764Z",
+      "updated_at": "2026-11-29T12:01:25.961Z",
       "created_at": "2026-11-23T02:30:37.234Z"
     },
     "premium": {
@@ -1426,7 +1492,7 @@
       "period": "monthly",
       "interval_count": 1,
       "currency": "INR",
-      "updated_at": "2026-11-24T07:31:05.546Z",
+      "updated_at": "2026-11-29T12:01:26.563Z",
       "created_at": "2026-11-23T02:30:38.033Z"
     }
   },

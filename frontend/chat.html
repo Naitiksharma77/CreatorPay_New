@@ -4,8 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#F8FAFC">
-    <title>Private Chat | Takora</title>
+    <meta name="theme-color" content="#0A0C10">
+    <title>Private Chat | Takora 18+</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-3ZVP8Q457D"></script>
@@ -18,15 +22,21 @@
 
     <style>
         :root {
-            --tk-bg: #F8FAFC;
-            --tk-card-bg: #FFFFFF;
-            --tk-blue: #2563EB;
-            --tk-blue-dark: #1D4ED8;
-            --tk-blue-soft: #EFF6FF;
-            --tk-border: #E2E8F0;
-            --tk-border-blue: #DBEAFE;
-            --tk-text: #0F172A;
-            --tk-text-muted: #64748B;
+            --of-cyan: #00AFF0;
+            --of-cyan-hover: #22C0FA;
+            --of-cyan-dark: #008FD1;
+            --of-ink-cyan: #04131C;
+            --tk-bg: #0A0C10;
+            --tk-card-bg: #14171F;
+            --tk-surface-2: #1C202B;
+            --tk-blue: #00AFF0;
+            --tk-blue-dark: #008FD1;
+            --tk-blue-soft: rgba(0, 175, 240, 0.12);
+            --tk-border: rgba(255, 255, 255, 0.08);
+            --tk-border-strong: rgba(255, 255, 255, 0.14);
+            --tk-border-blue: rgba(0, 175, 240, 0.28);
+            --tk-text: #F8FAFC;
+            --tk-text-muted: #94A3B8;
         }
 
         * {
@@ -36,8 +46,13 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            background: var(--tk-bg);
+            color-scheme: dark;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--tk-bg);
             color: var(--tk-text);
             min-height: 100vh;
@@ -59,7 +74,7 @@
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
-            background: var(--tk-card-bg);
+            background: var(--tk-bg);
             border-left: 1px solid var(--tk-border);
             border-right: 1px solid var(--tk-border);
             position: relative;
@@ -81,7 +96,7 @@
             justify-content: space-between;
             padding: 10px 14px;
             padding-top: max(10px, env(safe-area-inset-top));
-            background: rgba(255, 255, 255, 0.96);
+            background: rgba(20, 23, 31, 0.94);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--tk-border);
@@ -100,11 +115,12 @@
             display: inline-flex;
             align-items: center;
             gap: 2px;
-            padding: 6px 6px 6px 0;
-            color: var(--tk-blue);
+            min-height: 40px;
+            padding: 6px 8px 6px 0;
+            color: var(--of-cyan);
             text-decoration: none;
-            font-size: 15px;
-            font-weight: 600;
+            font-size: 14.5px;
+            font-weight: 700;
             background: none;
             border: none;
             cursor: pointer;
@@ -112,7 +128,7 @@
         }
 
         .ios-back-btn:hover {
-            opacity: 0.8;
+            opacity: 0.85;
         }
 
         .chat-target-profile {
@@ -131,8 +147,14 @@
             flex-shrink: 0;
             border-radius: 50%;
             overflow: hidden;
-            background: var(--tk-blue-soft);
-            border: 2px solid var(--tk-border-blue);
+            background: var(--tk-surface-2);
+            border: 2px solid var(--of-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--of-cyan);
+            font-weight: 800;
+            font-size: 14px;
         }
 
         .chat-avatar-wrap img {
@@ -156,8 +178,9 @@
         }
 
         .chat-name {
+            font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
             font-size: 15.5px;
-            font-weight: 750;
+            font-weight: 800;
             color: var(--tk-text);
             white-space: nowrap;
             overflow: hidden;
@@ -192,18 +215,10 @@
         }
 
         .private-chat-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 9px;
-            border-radius: 8px;
-            background: var(--tk-blue-soft);
-            border: 1px solid var(--tk-border-blue);
-            color: var(--tk-blue-dark);
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: 0.3px;
-            text-transform: uppercase;
+            color: var(--of-cyan);
+            letter-spacing: 0.2px;
         }
 
         .chat-viewport {
@@ -211,7 +226,7 @@
             display: flex;
             flex-direction: column;
             overflow-y: auto;
-            background: radial-gradient(circle at top right, rgba(219, 234, 254, 0.45) 0%, transparent 60%), #F8FAFC;
+            background: radial-gradient(circle at top right, rgba(0, 175, 240, 0.08) 0%, transparent 55%), #0A0C10;
             padding: 16px 14px;
             position: relative;
         }
@@ -226,8 +241,8 @@
         .chat-spinner {
             width: 32px;
             height: 32px;
-            border: 3px solid var(--tk-border);
-            border-top-color: var(--tk-blue);
+            border: 3px solid var(--tk-border-blue);
+            border-top-color: var(--of-cyan);
             border-radius: 50%;
             margin: 0 auto 14px;
             animation: spin 0.8s linear infinite;
@@ -242,12 +257,11 @@
             margin: auto;
             max-width: 380px;
             width: 100%;
-            background: #FFFFFF;
-            border: 1px solid var(--tk-border);
+            background: var(--tk-card-bg);
+            border: 1px solid var(--tk-border-blue);
             border-radius: 22px;
-            padding: 30px 22px;
+            padding: 28px 22px;
             text-align: center;
-            box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
             animation: fadeIn 0.25s ease-out;
         }
 
@@ -256,7 +270,7 @@
             height: 58px;
             border-radius: 50%;
             background: var(--tk-blue-soft);
-            color: var(--tk-blue);
+            color: var(--of-cyan);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -266,19 +280,17 @@
 
         .locked-badge {
             display: inline-block;
-            padding: 4px 10px;
-            border-radius: 8px;
-            background: #EFF6FF;
-            color: #1D4ED8;
             font-size: 11px;
-            font-weight: 750;
-            letter-spacing: 0.4px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
-            margin-bottom: 10px;
+            color: var(--of-cyan);
+            margin-bottom: 8px;
         }
 
         .locked-title {
-            font-size: 19px;
+            font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+            font-size: 20px;
             font-weight: 800;
             color: var(--tk-text);
             margin-bottom: 8px;
@@ -297,21 +309,21 @@
             justify-content: center;
             gap: 8px;
             width: 100%;
+            min-height: 48px;
             padding: 13px 18px;
-            border-radius: 14px;
+            border-radius: 999px;
             border: none;
-            background: var(--tk-blue);
-            color: #FFFFFF;
+            background: var(--of-cyan);
+            color: var(--of-ink-cyan);
             font-size: 14.5px;
-            font-weight: 750;
+            font-weight: 800;
             text-decoration: none;
             cursor: pointer;
-            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
             transition: background 0.15s ease, transform 0.15s ease;
         }
 
         .locked-action-btn:hover {
-            background: var(--tk-blue-dark);
+            background: var(--of-cyan-hover);
         }
 
         .locked-action-btn:active {
@@ -333,7 +345,7 @@
             height: 56px;
             border-radius: 50%;
             background: var(--tk-blue-soft);
-            color: var(--tk-blue);
+            color: var(--of-cyan);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -342,7 +354,8 @@
         }
 
         .chat-empty-state h3 {
-            font-size: 17px;
+            font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+            font-size: 18px;
             font-weight: 800;
             color: var(--tk-text);
             margin-bottom: 6px;
@@ -362,10 +375,10 @@
         }
 
         .quick-chip {
-            padding: 7px 13px;
-            border-radius: 12px;
-            background: #FFFFFF;
-            border: 1px solid var(--tk-border);
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--tk-surface-2);
+            border: 1px solid var(--tk-border-strong);
             font-size: 12.5px;
             font-weight: 600;
             color: var(--tk-text);
@@ -374,8 +387,8 @@
         }
 
         .quick-chip:hover {
-            border-color: var(--tk-blue);
-            color: var(--tk-blue);
+            border-color: var(--of-cyan);
+            color: var(--of-cyan);
             background: var(--tk-blue-soft);
         }
 
@@ -389,31 +402,27 @@
 
         .chat-system-date {
             align-self: center;
-            padding: 4px 12px;
-            border-radius: 10px;
-            background: #FFFFFF;
-            border: 1px solid var(--tk-border);
-            color: var(--tk-text-muted);
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 600;
-            margin: 6px 0 12px;
+            color: var(--tk-text-muted);
+            margin: 6px 0 10px;
         }
 
         .chat-bubble {
-            max-width: 80%;
+            max-width: 82%;
             align-self: flex-end;
-            margin-left: 20%;
-            padding: 10px 14px 6px 14px;
+            margin-left: 18%;
+            padding: 10px 14px 7px 14px;
             border-radius: 18px 18px 4px 18px;
-            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-            color: #FFFFFF;
-            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+            background: linear-gradient(135deg, #00AFF0 0%, #008FD1 100%);
+            color: var(--of-ink-cyan);
             word-break: break-word;
             animation: bubbleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .bubble-text {
             font-size: 14.5px;
+            font-weight: 600;
             line-height: 1.45;
             white-space: pre-wrap;
         }
@@ -428,13 +437,13 @@
 
         .bubble-time {
             font-size: 10.5px;
-            color: rgba(255, 255, 255, 0.85);
-            font-weight: 500;
+            color: rgba(4, 19, 28, 0.72);
+            font-weight: 700;
         }
 
         .bubble-ticks {
             display: inline-flex;
-            color: rgba(255, 255, 255, 0.95);
+            color: rgba(4, 19, 28, 0.85);
         }
 
         .chat-composer-bar {
@@ -446,7 +455,7 @@
             gap: 9px;
             padding: 10px 14px;
             padding-bottom: max(10px, env(safe-area-inset-bottom));
-            background: rgba(255, 255, 255, 0.98);
+            background: rgba(20, 23, 31, 0.96);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border-top: 1px solid var(--tk-border);
@@ -460,9 +469,10 @@
 
         .chat-input {
             width: 100%;
-            padding: 12px 16px;
-            border-radius: 22px;
-            border: 1px solid var(--tk-border);
+            min-height: 44px;
+            padding: 11px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--tk-border-strong);
             background: var(--tk-bg);
             color: var(--tk-text);
             font-size: 14.5px;
@@ -470,30 +480,32 @@
             transition: all 0.15s ease;
         }
 
+        .chat-input::placeholder {
+            color: var(--tk-text-muted);
+        }
+
         .chat-input:focus {
-            background: #FFFFFF;
-            border-color: var(--tk-blue);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            border-color: var(--of-cyan);
+            box-shadow: 0 0 0 3px rgba(0, 175, 240, 0.16);
         }
 
         .chat-send-btn {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            background: var(--tk-blue);
-            color: #FFFFFF;
+            background: var(--of-cyan);
+            color: var(--of-ink-cyan);
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
             transition: background 0.15s ease, transform 0.15s ease;
         }
 
         .chat-send-btn:hover:not(:disabled) {
-            background: var(--tk-blue-dark);
+            background: var(--of-cyan-hover);
         }
 
         .chat-send-btn:active:not(:disabled) {
@@ -501,9 +513,8 @@
         }
 
         .chat-send-btn:disabled {
-            opacity: 0.45;
+            opacity: 0.4;
             cursor: not-allowed;
-            box-shadow: none;
         }
 
         @keyframes spin {
@@ -537,7 +548,8 @@
 
                 <div class="chat-target-profile">
                     <div class="chat-avatar-wrap">
-                        <img id="creatorAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80" alt="Creator photo">
+                        <img id="creatorAvatar" src="" alt="Creator photo" style="display:none;" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='inline';">
+                        <span id="creatorAvatarFallback">TK</span>
                     </div>
 
                     <div class="chat-meta">
@@ -545,8 +557,8 @@
                             <span id="creatorName" class="chat-name">Connecting...</span>
                             <span class="verified-badge" title="Verified Profile">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10" fill="#2563EB"></circle>
-                                    <path d="M8 12l3 3 5-5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    <circle cx="12" cy="12" r="10" fill="#00AFF0"></circle>
+                                    <path d="M8 12l3 3 5-5" stroke="#04131C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
                                 </svg>
                             </span>
                         </div>
@@ -558,7 +570,7 @@
             </div>
 
             <div class="chat-header-right">
-                <span class="private-chat-tag">1:1 Chat</span>
+                <span class="private-chat-tag">18+ Chat</span>
             </div>
         </header>
 
@@ -624,6 +636,7 @@
         const chatInput = document.getElementById("chatInput");
         const sendBtn = document.getElementById("sendBtn");
         const creatorAvatar = document.getElementById("creatorAvatar");
+        const creatorAvatarFallback = document.getElementById("creatorAvatarFallback");
         const creatorName = document.getElementById("creatorName");
         const chatSubstatus = document.getElementById("chatSubstatus");
         const backBtn = document.getElementById("backBtn");
@@ -639,6 +652,16 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
+        }
+
+        function getInitials(name) {
+            const clean = String(name || "TK").trim();
+            if (!clean) return "TK";
+            const parts = clean.split(/\s+/).filter(Boolean);
+            if (parts.length >= 2) {
+                return (parts[0][0] + parts[1][0]).toUpperCase();
+            }
+            return clean.slice(0, 2).toUpperCase();
         }
 
         function formatTime(isoString) {
@@ -748,13 +771,21 @@
             chatForm.style.display = "flex";
 
             const name = creator.name || "Creator";
-            const avatar = (creator.profile_image && typeof creator.profile_image === "string" && creator.profile_image.startsWith("http"))
+            const avatar = (creator.profile_image && typeof creator.profile_image === "string" && (creator.profile_image.startsWith("http") || creator.profile_image.startsWith("/")))
                 ? creator.profile_image
-                : "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80";
+                : "";
 
             creatorName.textContent = name;
-            creatorAvatar.src = avatar;
-            creatorAvatar.alt = name;
+            creatorAvatarFallback.textContent = getInitials(name);
+            if (avatar) {
+                creatorAvatar.src = avatar;
+                creatorAvatar.alt = name;
+                creatorAvatar.style.display = "block";
+                creatorAvatarFallback.style.display = "none";
+            } else {
+                creatorAvatar.style.display = "none";
+                creatorAvatarFallback.style.display = "inline";
+            }
 
             const planLabel = entitlements && entitlements.planName ? `${entitlements.planName} Plan` : "Membership Active";
             const metaInfo = [
@@ -763,13 +794,13 @@
             ].filter(Boolean).join(" · ");
 
             chatSubstatus.innerHTML = `
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
                 <span>${escapeHTML(planLabel)}${metaInfo ? ` · ${escapeHTML(metaInfo)}` : ""}</span>
             `;
 
-            document.title = `Chat with ${name} | Takora`;
+            document.title = `Chat with ${name} | Takora 18+`;
             backBtn.href = `friend_profile.html?id=${encodeURIComponent(creator.id || creatorId)}`;
             chatInput.placeholder = `Write a message to ${name}...`;
             chatInput.focus();
@@ -824,12 +855,12 @@
                                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                             </svg>
                         </div>
-                        <h3>Say Hello to ${escapeHTML(partnerName)}</h3>
-                        <p>Your membership is active! Start a friendly 1-on-1 conversation.</p>
+                        <h3>Start Chatting with ${escapeHTML(partnerName)}</h3>
+                        <p>Your membership is active. Start your private 1-on-1 conversation right now.</p>
                         <div class="quick-replies-row">
-                            <button type="button" class="quick-chip" onclick="applyQuickText('Hi there! Excited to connect with you.')">Hi there!</button>
-                            <button type="button" class="quick-chip" onclick="applyQuickText('Loved your profile! How has your day been?')">How is your day?</button>
-                            <button type="button" class="quick-chip" onclick="applyQuickText('Hello! Would love to chat about your interests.')">Let\\'s chat</button>
+                            <button type="button" class="quick-chip" onclick="applyQuickText('Hey! Really glad we connected.')">Hey there!</button>
+                            <button type="button" class="quick-chip" onclick="applyQuickText('Loved your profile! Are you free to chat now?')">Free to chat?</button>
+                            <button type="button" class="quick-chip" onclick="applyQuickText('Hi! Would love to hop on a quick call soon.')">Let\\'s connect</button>
                         </div>
                     </div>
                 `;
@@ -838,7 +869,7 @@
 
             const dateBadge = document.createElement("div");
             dateBadge.className = "chat-system-date";
-            dateBadge.textContent = "Membership Conversation";
+            dateBadge.textContent = "Private 1-on-1 Membership Chat";
             messagesList.appendChild(dateBadge);
 
             messages.forEach((msg) => {

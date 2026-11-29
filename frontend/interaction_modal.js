@@ -22,10 +22,23 @@
     }
 
     function safeAvatar(url) {
-        if (typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://") || url.startsWith("/"))) {
-            return url;
+        if (typeof url === "string") {
+            const trimmed = url.trim();
+            if (trimmed.startsWith("https://") || trimmed.startsWith("http://") || trimmed.startsWith("/")) {
+                return trimmed;
+            }
         }
-        return "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80";
+        return "";
+    }
+
+    function getInitials(name) {
+        const clean = String(name || "TK").trim();
+        if (!clean) return "TK";
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return clean.slice(0, 2).toUpperCase();
     }
 
     function ensureBackdrop() {
@@ -80,7 +93,8 @@
         const snap = getAuthSnapshot();
         const name = activeCreator.name || "Creator";
         const avatar = safeAvatar(activeCreator.profile_image);
-        const category = activeCreator.category || "Verified Profile";
+        const initials = getInitials(name);
+        const category = activeCreator.category || "18+ Verified Creator";
 
         const chatAccess = getOptionAccess("chat", snap);
         const voiceAccess = getOptionAccess("voice", snap);
@@ -89,8 +103,8 @@
         const options = [
             {
                 key: "chat",
-                title: "Chat",
-                subtitle: "Private 1-on-1 instant messaging",
+                title: "Private Chat",
+                subtitle: "Direct 1-on-1 instant messaging",
                 access: chatAccess,
                 icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`
             },
@@ -103,8 +117,8 @@
             },
             {
                 key: "video",
-                title: "Video Call",
-                subtitle: "HD face-to-face live video session",
+                title: "HD Video Call",
+                subtitle: "Live face-to-face HD video session",
                 access: videoAccess,
                 icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>`
             }
@@ -117,7 +131,7 @@
         if (!snap.authenticated) {
             bannerHTML = `
                 <div class="tk-modal-plan-banner">
-                    <span>Unlock Chat, Voice &amp; Video with a monthly plan from <strong>₹9/mo</strong>.</span>
+                    <span>Unlock Chat, Voice &amp; HD Video with a monthly plan from <strong>₹9/mo</strong>.</span>
                     <a href="pricing.html" class="tk-modal-plan-link">See Plans</a>
                 </div>
             `;
@@ -152,16 +166,20 @@
             ctaText = `Unlock with ${activeOpt.access.requiredLabel}`;
         }
 
+        const avatarHTML = avatar
+            ? `<img src="${escapeHTML(avatar)}" alt="${escapeHTML(name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><div style="display:none; width:48px; height:48px; border-radius:50%; border:2px solid #00AFF0; background:#1C202B; color:#00AFF0; font-weight:800; align-items:center; justify-content:center; flex-shrink:0;">${escapeHTML(initials)}</div>`
+            : `<div style="display:flex; width:48px; height:48px; border-radius:50%; border:2px solid #00AFF0; background:#1C202B; color:#00AFF0; font-weight:800; align-items:center; justify-content:center; flex-shrink:0;">${escapeHTML(initials)}</div>`;
+
         backdrop.innerHTML = `
             <div class="roseia-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="interactionSheetTitle">
                 <div class="modal-drag-handle" aria-hidden="true"></div>
 
                 <div class="modal-header-row">
                     <div class="modal-creator-mini">
-                        <img src="${escapeHTML(avatar)}" alt="${escapeHTML(name)}">
+                        ${avatarHTML}
                         <div>
-                            <h4 id="interactionSheetTitle">Say Hi to ${escapeHTML(name)}</h4>
-                            <p>${escapeHTML(category)} · Central Monthly Membership</p>
+                            <h4 id="interactionSheetTitle">Connect with ${escapeHTML(name)}</h4>
+                            <p>${escapeHTML(category)} · Monthly Membership</p>
                         </div>
                     </div>
                     <button type="button" class="modal-close-x" id="modalCloseBtn" aria-label="Close">
@@ -200,7 +218,7 @@
 
                 <div class="modal-summary-box">
                     <div class="summary-left-text">
-                        <span>Selected Interaction</span>
+                        <span>Selected Access</span>
                         <strong>${activeOpt.title} with ${escapeHTML(name)}</strong>
                     </div>
                     <div class="summary-tier-text ${activeOpt.access.unlocked ? "included" : ""}">

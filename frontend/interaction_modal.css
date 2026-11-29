@@ -1,35 +1,39 @@
 /* ==========================================================================
-   Takora — Interaction Modal Styles (Chat, Voice Call, Video Call)
-   iOS-Inspired Clean Blue Palette
+   Takora — 18+ Interaction Modal Styles (Chat, Voice Call, HD Video Call)
+   OnlyFans-Inspired Obsidian & Electric Cyan Palette
    ========================================================================== */
 
 :root {
-    --tk-bg: #F8FAFC;
-    --tk-surface: #FFFFFF;
-    --tk-blue: #2563EB;
-    --tk-blue-dark: #1D4ED8;
-    --tk-blue-soft: #EFF6FF;
-    --tk-border: #E2E8F0;
-    --tk-border-blue: #DBEAFE;
-    --tk-text: #0F172A;
-    --tk-muted: #64748B;
-    --tk-green: #16A34A;
+    --of-cyan: #00AFF0;
+    --of-cyan-hover: #22C0FA;
+    --of-ink-cyan: #04131C;
+    --tk-bg: #0A0C10;
+    --tk-surface: #14171F;
+    --tk-surface-2: #1C202B;
+    --tk-blue: #00AFF0;
+    --tk-blue-dark: #008FD1;
+    --tk-blue-soft: rgba(0, 175, 240, 0.12);
+    --tk-border: rgba(255, 255, 255, 0.10);
+    --tk-border-blue: rgba(0, 175, 240, 0.28);
+    --tk-text: #F8FAFC;
+    --tk-muted: #94A3B8;
+    --tk-green: #10B981;
 }
 
 .roseia-modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 9000;
-    background: rgba(15, 23, 42, 0.48);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     display: flex;
     align-items: flex-end;
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease;
-    font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    transition: opacity 0.2s ease;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
 }
 
 @media (min-width: 640px) {
@@ -50,20 +54,21 @@
     background: var(--tk-surface);
     border-radius: 26px 26px 0 0;
     padding: 12px 20px max(24px, env(safe-area-inset-bottom));
-    box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.16);
+    box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.5);
     border-top: 1px solid var(--tk-border);
     transform: translateY(100%);
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     max-height: 92vh;
     overflow-y: auto;
+    color: var(--tk-text);
 }
 
 @media (min-width: 640px) {
     .roseia-modal-sheet {
-        border-radius: 26px;
+        border-radius: 24px;
         padding: 22px 24px 26px;
         border: 1px solid var(--tk-border);
-        transform: translateY(20px) scale(0.97);
+        transform: translateY(16px) scale(0.98);
     }
 }
 
@@ -72,10 +77,10 @@
 }
 
 .modal-drag-handle {
-    width: 36px;
+    width: 40px;
     height: 4.5px;
     border-radius: 3px;
-    background: #CBD5E1;
+    background: rgba(255, 255, 255, 0.22);
     margin: 0 auto 14px;
 }
 
@@ -89,7 +94,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+    gap: 10px;
 }
 
 .modal-creator-mini {
@@ -100,16 +106,17 @@
 }
 
 .modal-creator-mini img {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid var(--tk-border-blue);
+    border: 2px solid var(--of-cyan);
     flex-shrink: 0;
 }
 
 .modal-creator-mini h4 {
-    font-size: 16px;
+    font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+    font-size: 16.5px;
     font-weight: 800;
     color: var(--tk-text);
     margin: 0;
@@ -123,10 +130,10 @@
 }
 
 .modal-close-x {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: var(--tk-bg);
+    background: var(--tk-surface-2);
     border: 1px solid var(--tk-border);
     color: var(--tk-text);
     display: flex;
@@ -139,7 +146,7 @@
 
 .modal-close-x:hover {
     background: var(--tk-blue-soft);
-    color: var(--tk-blue);
+    color: var(--of-cyan);
     border-color: var(--tk-border-blue);
 }
 
@@ -150,12 +157,11 @@
     margin-bottom: 10px;
 }
 
-/* Plan status banner inside modal */
 .tk-modal-plan-banner {
     background: var(--tk-blue-soft);
     border: 1px solid var(--tk-border-blue);
     border-radius: 14px;
-    padding: 10px 14px;
+    padding: 11px 14px;
     margin-bottom: 14px;
     display: flex;
     align-items: center;
@@ -166,8 +172,8 @@
 }
 
 .tk-modal-plan-link {
-    color: var(--tk-blue);
-    font-weight: 700;
+    color: var(--of-cyan);
+    font-weight: 800;
     text-decoration: none;
     white-space: nowrap;
 }
@@ -176,7 +182,6 @@
     text-decoration: underline;
 }
 
-/* Interaction Mode Options */
 .interaction-option-list {
     display: flex;
     flex-direction: column;
@@ -191,22 +196,22 @@
     padding: 13px 14px;
     border-radius: 16px;
     border: 1.5px solid var(--tk-border);
-    background: #FFFFFF;
+    background: var(--tk-bg);
     cursor: pointer;
     text-align: left;
     transition: all 0.15s ease;
     width: 100%;
+    min-height: 62px;
 }
 
 .interaction-option-btn:hover {
-    border-color: #93C5FD;
-    background: #F8FAFC;
+    border-color: var(--tk-border-blue);
+    background: var(--tk-surface-2);
 }
 
 .interaction-option-btn.selected {
-    border-color: var(--tk-blue);
+    border-color: var(--of-cyan);
     background: var(--tk-blue-soft);
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
 }
 
 .option-left-wrap {
@@ -221,7 +226,7 @@
     height: 40px;
     border-radius: 12px;
     background: var(--tk-blue-soft);
-    color: var(--tk-blue);
+    color: var(--of-cyan);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -229,8 +234,8 @@
 }
 
 .interaction-option-btn.selected .option-icon-circle {
-    background: var(--tk-blue);
-    color: #FFFFFF;
+    background: var(--of-cyan);
+    color: var(--of-ink-cyan);
 }
 
 .option-info h5 {
@@ -257,7 +262,7 @@
 .option-tier-status {
     font-size: 12.5px;
     font-weight: 700;
-    color: var(--tk-blue);
+    color: var(--of-cyan);
     white-space: nowrap;
 }
 
@@ -273,7 +278,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 2px solid #CBD5E1;
+    border: 2px solid rgba(255, 255, 255, 0.25);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -281,8 +286,8 @@
 }
 
 .interaction-option-btn.selected .option-radio-dot {
-    border-color: var(--tk-blue);
-    background: var(--tk-blue);
+    border-color: var(--of-cyan);
+    background: var(--of-cyan);
 }
 
 .interaction-option-btn.selected .option-radio-dot::after {
@@ -290,10 +295,9 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #FFFFFF;
+    background: var(--of-ink-cyan);
 }
 
-/* Selected Summary */
 .modal-summary-box {
     background: var(--tk-bg);
     border: 1px solid var(--tk-border);
@@ -324,7 +328,7 @@
 .summary-tier-text {
     font-size: 13px;
     font-weight: 800;
-    color: var(--tk-blue);
+    color: var(--of-cyan);
     white-space: nowrap;
 }
 
@@ -332,35 +336,33 @@
     color: var(--tk-green);
 }
 
-/* Modal CTA Button */
 .modal-pay-btn {
     width: 100%;
     height: 50px;
-    border-radius: 16px;
+    border-radius: 999px;
     border: none;
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-    color: #FFFFFF;
+    background: var(--of-cyan);
+    color: var(--of-ink-cyan);
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: transform 0.15s ease, filter 0.15s ease;
+    transition: transform 0.15s ease, background 0.15s ease;
 }
 
 .modal-pay-btn:hover:not(:disabled) {
-    filter: brightness(1.06);
+    background: var(--of-cyan-hover);
 }
 
 .modal-pay-btn:active:not(:disabled) {
-    transform: scale(0.985);
+    transform: scale(0.98);
 }
 
 .modal-pay-btn:disabled {
-    opacity: 0.65;
+    opacity: 0.6;
     cursor: not-allowed;
 }
 
@@ -372,8 +374,8 @@
 }
 
 .modal-trust-footer a {
-    color: var(--tk-blue);
-    font-weight: 650;
+    color: var(--of-cyan);
+    font-weight: 700;
     text-decoration: none;
 }
 

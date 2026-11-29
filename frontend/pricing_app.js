@@ -767,7 +767,7 @@
                     amountInr: String(data.plan.priceInr)
                 },
                 theme: {
-                    color: "#2563EB"
+                    color: "#00AFF0"
                 },
                 retry: {
                     enabled: true
