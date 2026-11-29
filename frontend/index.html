@@ -68,28 +68,70 @@
 
         <main class="app-viewport">
             <section id="tab-home" class="tab-view active" aria-label="Explore Feed">
-                <div class="club-hero-strip">
-                    <div class="club-hero-copy">
-                        <div class="club-kicker">18+ Verified Creator Club · Chat · Voice · HD Video</div>
-                        <h1>Private Live Video &amp; 1-on-1 Chat</h1>
-                        <p>Browse verified creators free. Unlock unlimited 1:1 Chat, Voice &amp; HD Video Calls from ₹9/month.</p>
-                    </div>
-                    <a href="pricing.html" class="club-hero-cta">Unlock All Access · ₹9/mo</a>
-                </div>
+                <div class="of-home-layout">
+                    <div class="of-home-main">
+                        <div class="club-hero-strip">
+                            <div class="club-hero-copy">
+                                <div class="club-kicker">18+ Verified Creator Club · Chat · Voice · HD Video</div>
+                                <h1>Private Live Video &amp; 1-on-1 Chat</h1>
+                                <p>Browse verified creators free. Unlock unlimited 1:1 Chat, Voice &amp; HD Video Calls from ₹9/month.</p>
+                            </div>
+                            <a href="pricing.html" class="club-hero-cta">Unlock All Access · ₹9/mo</a>
+                        </div>
 
-                <div class="stories-rail-wrap">
-                    <div class="stories-rail-header">
-                        <span class="stories-rail-title">Featured Creators</span>
-                        <span id="onlineStoriesCount" class="stories-rail-meta"></span>
-                    </div>
-                    <div id="onlineStoriesRail" class="stories-rail"></div>
-                </div>
+                        <div class="stories-rail-wrap">
+                            <div class="stories-rail-header">
+                                <span class="stories-rail-title">Featured Creators</span>
+                                <span id="onlineStoriesCount" class="stories-rail-meta"></span>
+                            </div>
+                            <div id="onlineStoriesRail" class="stories-rail"></div>
+                        </div>
 
-                <div id="homePeopleList" class="people-feed">
-                    <div class="loading-state">
-                        <span class="loading-spinner"></span>
-                        <p>Loading creators...</p>
+                        <div class="of-feed-filter-bar" role="tablist" aria-label="Feed Filter">
+                            <button type="button" id="feedFilterAllBtn" class="of-feed-filter-btn active" onclick="switchTab('explore')">Home Feed</button>
+                            <button type="button" id="feedFilterSavedBtn" class="of-feed-filter-btn" onclick="switchTab('favorites')">Saved Creators</button>
+                            <button type="button" class="of-feed-filter-btn" onclick="switchTab('search')">Filter &amp; Cities</button>
+                        </div>
+
+                        <div id="homePeopleList" class="of-timeline-feed">
+                            <div class="loading-state">
+                                <span class="loading-spinner"></span>
+                                <p>Loading creators...</p>
+                            </div>
+                        </div>
                     </div>
+
+                    <aside class="of-home-sidebar" aria-label="Subscriptions and Suggested Creators">
+                        <div id="ofSidebarSubCard" class="of-sidebar-card">
+                            <div class="of-sidebar-card-head">
+                                <span class="of-sidebar-kicker">MONTHLY ACCESS PASS</span>
+                                <a href="pricing.html" class="of-sidebar-link">All Plans</a>
+                            </div>
+                            <div class="of-sidebar-plan-rows">
+                                <div class="of-sidebar-plan-row">
+                                    <span>Basic · Private Chat</span>
+                                    <strong>₹9/mo</strong>
+                                </div>
+                                <div class="of-sidebar-plan-row">
+                                    <span>Pro · Chat + Voice Calls</span>
+                                    <strong>₹29/mo</strong>
+                                </div>
+                                <div class="of-sidebar-plan-row highlight">
+                                    <span>Premium · HD Video Calls</span>
+                                    <strong>₹99/mo</strong>
+                                </div>
+                            </div>
+                            <a href="pricing.html" class="of-sidebar-cta-btn">Unlock All Access</a>
+                        </div>
+
+                        <div class="of-sidebar-card">
+                            <div class="of-sidebar-card-head">
+                                <span class="of-sidebar-kicker">SUGGESTED CREATORS</span>
+                                <button type="button" class="of-sidebar-link" onclick="switchTab('search')">See All</button>
+                            </div>
+                            <div id="ofSidebarSuggestions" class="of-suggestions-stack"></div>
+                        </div>
+                    </aside>
                 </div>
             </section>
 

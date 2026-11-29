@@ -135,6 +135,59 @@ function getDisplayAge(creator) {
     return "24";
 }
 
+function getLikedFeedMap() {
+    try {
+        const stored = localStorage.getItem("tk_liked_posts");
+        return stored ? JSON.parse(stored) : {};
+    } catch {
+        return {};
+    }
+}
+
+function getPostBaseLikes(id) {
+    const str = String(id || "tk");
+    let hash = 0;
+    for (let i = 0; i < str.length; i += 1) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+    }
+    return 36 + (Math.abs(hash) % 140);
+}
+
+window.toggleFeedPostLike = function (event, creatorId) {
+    if (event) event.stopPropagation();
+    const key = `feed_${creatorId}`;
+    const map = getLikedFeedMap();
+    const isNowLiked = !map[key];
+    map[key] = isNowLiked;
+    try {
+        localStorage.setItem("tk_liked_posts", JSON.stringify(map));
+    } catch (_) {}
+
+    const base = getPostBaseLikes(creatorId);
+    const count = base + (isNowLiked ? 1 : 0);
+    document.querySelectorAll(`[data-like-id="${creatorId}"]`).forEach((btn) => {
+        btn.classList.toggle("liked", isNowLiked);
+        const svg = btn.querySelector("svg");
+        const span = btn.querySelector("span");
+        if (svg) svg.setAttribute("fill", isNowLiked ? "#00AFF0" : "none");
+        if (span) span.textContent = String(count);
+    });
+};
+
+window.copyCreatorLink = async function (event, creatorId) {
+    if (event) event.stopPropagation();
+    const url = `${window.location.origin}/friend_profile.html?id=${encodeURIComponent(creatorId)}`;
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+        }
+    } catch (_) {}
+    if (window.TakoraAuth && typeof window.TakoraAuth.showToast === "function") {
+        window.TakoraAuth.showToast("Profile link copied");
+    }
+};
+
 function verifiedBadgeSVG() {
     return `
         <span class="of-verified-icon" title="18+ Verified Creator" aria-label="Verified Creator">
@@ -149,6 +202,10 @@ function verifiedBadgeSVG() {
 function createProfileCardHTML(creator, index) {
     const favIds = getFavorites();
     const isFav = favIds.includes(String(creator.id));
+    const likedMap = getLikedFeedMap();
+    const isLiked = Boolean(likedMap[`feed_${creator.id}`]);
+    const likeCount = getPostBaseLikes(creator.id) + (isLiked ? 1 : 0);
+
     const image = getSafeImageUrl(creator);
     const name = (creator.name && creator.name.trim()) || "Creator";
     const initials = getInitials(name);
@@ -158,7 +215,7 @@ function createProfileCardHTML(creator, index) {
     const languages = (creator.languages || "English · Hindi").trim();
     const bio = (creator.bio && creator.bio.trim()) || "Private 1-on-1 chat, live voice conversations, and HD video calls with verified members.";
     const profileLink = `friend_profile.html?id=${encodeURIComponent(creator.id)}`;
-    const animDelay = Math.min(index * 30, 220);
+    const animDelay = Math.min(index * 28, 200);
 
     const metaBits = [handle, `${age}+`, location || languages].filter(Boolean).join(" · ");
 
@@ -168,10 +225,6 @@ function createProfileCardHTML(creator, index) {
     } else if (typeof creator.tags === "string" && creator.tags.trim()) {
         tagsText = creator.tags.split(",").slice(0, 3).map((t) => t.trim()).join("  ·  ");
     }
-
-    const bannerImgHTML = image
-        ? `<img src="${escapeHTML(image)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';">`
-        : "";
 
     const avatarImgHTML = image
         ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span style="display:none; align-items:center; justify-content:center; width:100%; height:100%;">${escapeHTML(initials)}</span>`
@@ -194,49 +247,81 @@ function createProfileCardHTML(creator, index) {
 
     return `
         <article class="of-creator-card roseia-card social-card" style="animation-delay: ${animDelay}ms;" onclick="window.location.href='${profileLink}'" role="button" tabindex="0" onkeydown="if(event.key==='Enter') window.location.href='${profileLink}'">
-            <div class="of-card-banner">
-                ${bannerImgHTML}
-                <div class="of-banner-scrim"></div>
-                <div class="of-banner-meta">18+ Verified Creator</div>
-                <button
-                    type="button"
-                    class="card-fav-btn ${isFav ? "is-fav" : ""}"
-                    data-fav-id="${escapeHTML(creator.id)}"
-                    onclick="toggleCardFav(event, '${escapeHTML(creator.id)}')"
-                    aria-label="Save ${escapeHTML(name)}"
-                    title="Save profile"
-                >
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="${isFav ? "#00AFF0" : "none"}" stroke="${isFav ? "#00AFF0" : "#F8FAFC"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                </button>
+            <div class="of-post-top">
+                <a href="${profileLink}" class="of-post-author-link" onclick="event.stopPropagation();">
+                    <div class="of-avatar-wrap">
+                        ${avatarImgHTML}
+                    </div>
+                    <div class="of-author-meta">
+                        <div class="of-name-row">
+                            <h2 class="of-creator-name">${escapeHTML(name)}</h2>
+                            ${verifiedBadgeSVG()}
+                        </div>
+                        <div class="of-handle-line">${escapeHTML(metaBits)}</div>
+                    </div>
+                </a>
+
+                <div class="of-post-top-actions">
+                    <button
+                        type="button"
+                        class="card-fav-btn ${isFav ? "is-fav" : ""}"
+                        data-fav-id="${escapeHTML(creator.id)}"
+                        onclick="toggleCardFav(event, '${escapeHTML(creator.id)}')"
+                        aria-label="Save ${escapeHTML(name)}"
+                        title="Save creator"
+                    >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? "#00AFF0" : "none"}" stroke="${isFav ? "#00AFF0" : "#CBD5E1"}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
-            <div class="of-card-profile-row">
-                <div class="of-avatar-wrap">
-                    ${avatarImgHTML}
-                </div>
-                <div class="of-tier-hint">Chat · Voice · HD Video</div>
-            </div>
-
-            <div class="of-identity-block">
-                <div class="of-name-row">
-                    <h2 class="of-creator-name">${escapeHTML(name)}</h2>
-                    ${verifiedBadgeSVG()}
-                </div>
-                <div class="of-handle-line">${escapeHTML(metaBits)}</div>
+            <div class="of-post-caption-wrap">
                 <p class="card-bio-text">${escapeHTML(bio)}</p>
+                <div class="card-tags-line">${escapeHTML(tagsText)}</div>
             </div>
 
             <div class="of-media-frame">
                 ${mediaHTML}
-                <div class="of-media-scrim">
-                    <span class="of-media-caption">18+ Club · Private 1-on-1 Access</span>
-                </div>
             </div>
 
             <div class="card-content-wrap">
-                <div class="card-tags-line">${escapeHTML(tagsText)}</div>
+                <div class="of-post-toolbar">
+                    <div class="of-post-tool-left">
+                        <button type="button" class="of-tool-icon-btn ${isLiked ? "liked" : ""}" data-like-id="${escapeHTML(creator.id)}" onclick="toggleFeedPostLike(event, '${escapeHTML(creator.id)}')" aria-label="Like ${escapeHTML(name)}">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="${isLiked ? "#00AFF0" : "none"}" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                            <span>${likeCount}</span>
+                        </button>
+
+                        <button type="button" class="of-tool-icon-btn" onclick="event.stopPropagation(); window.openConnectForCreator('${escapeHTML(creator.id)}');" aria-label="Chat with ${escapeHTML(name)}">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <span>Chat</span>
+                        </button>
+
+                        <button type="button" class="of-tool-icon-btn" onclick="event.stopPropagation(); window.openVoiceCallForCreator('${escapeHTML(creator.id)}');" aria-label="Voice Call ${escapeHTML(name)}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <span>Voice</span>
+                        </button>
+
+                        <button type="button" class="of-tool-icon-btn" onclick="copyCreatorLink(event, '${escapeHTML(creator.id)}')" aria-label="Share ${escapeHTML(name)}" title="Copy Profile Link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="of-tool-right-meta">18+ Club</span>
+                </div>
 
                 <div class="card-actions-row">
                     <a class="btn-view-profile" href="${profileLink}" onclick="event.stopPropagation();" aria-label="View Profile of ${escapeHTML(name)}">
@@ -293,6 +378,62 @@ function renderStoriesRail() {
         .join("");
 }
 
+function renderSidebarSuggestions() {
+    const container = document.getElementById("ofSidebarSuggestions");
+    if (!container || !Array.isArray(allCreators) || allCreators.length === 0) return;
+
+    container.innerHTML = allCreators
+        .slice(0, 4)
+        .map((creator) => {
+            const name = (creator.name && creator.name.trim()) || "Creator";
+            const initials = getInitials(name);
+            const handle = makeHandle(name, creator.id);
+            const image = getSafeImageUrl(creator);
+            const profileLink = `friend_profile.html?id=${encodeURIComponent(creator.id)}`;
+
+            const bannerImg = image
+                ? `<img src="${escapeHTML(image)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';">`
+                : "";
+
+            const avatarImg = image
+                ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span style="display:none;">${escapeHTML(initials)}</span>`
+                : `<span>${escapeHTML(initials)}</span>`;
+
+            return `
+                <div class="of-suggestion-mini-card" onclick="window.location.href='${profileLink}'" role="button" tabindex="0">
+                    <div class="of-suggestion-banner">${bannerImg}</div>
+                    <div class="of-suggestion-body">
+                        <div class="of-suggestion-left">
+                            <div class="of-suggestion-avatar">${avatarImg}</div>
+                            <div class="of-suggestion-meta">
+                                <div class="of-suggestion-name">
+                                    <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHTML(name)}</span>
+                                    ${verifiedBadgeSVG()}
+                                </div>
+                                <div class="of-suggestion-handle">${escapeHTML(handle)}</div>
+                            </div>
+                        </div>
+                        <a href="${profileLink}" class="of-suggestion-view-btn" onclick="event.stopPropagation();">View</a>
+                    </div>
+                </div>
+            `;
+        })
+        .join("");
+}
+
+function syncSidebarPlanCard() {
+    const card = document.getElementById("ofSidebarSubCard");
+    if (!card || !window.TakoraAuth) return;
+    const auth = window.TakoraAuth.getState();
+    const sub = auth.subscription;
+    if (sub && sub.hasActiveAccess) {
+        const cta = card.querySelector(".of-sidebar-cta-btn");
+        const kicker = card.querySelector(".of-sidebar-kicker");
+        if (kicker) kicker.textContent = `ACTIVE · ${String(sub.planName || "MEMBER").toUpperCase()} PLAN`;
+        if (cta) cta.textContent = sub.planCode === "premium" ? "Manage Membership" : "Upgrade to HD Video";
+    }
+}
+
 window.openVideoCallForCreator = function (creatorId) {
     const creator = allCreators.find((c) => String(c.id) === String(creatorId));
     if (creator && window.TakoraAuth && typeof window.TakoraAuth.checkAndStartInteraction === "function") {
@@ -304,9 +445,22 @@ window.openVideoCallForCreator = function (creatorId) {
     }
 };
 
+window.openVoiceCallForCreator = function (creatorId) {
+    const creator = allCreators.find((c) => String(c.id) === String(creatorId));
+    if (creator && window.TakoraAuth && typeof window.TakoraAuth.checkAndStartInteraction === "function") {
+        window.TakoraAuth.checkAndStartInteraction(creator, "voice");
+    } else if (creator && window.openInteractionModal) {
+        window.openInteractionModal(creator, "voice");
+    } else {
+        window.location.href = `friend_profile.html?id=${encodeURIComponent(creatorId)}&action=voice`;
+    }
+};
+
 window.openConnectForCreator = function (creatorId) {
     const creator = allCreators.find((c) => String(c.id) === String(creatorId));
-    if (creator && window.openInteractionModal) {
+    if (creator && window.TakoraAuth && typeof window.TakoraAuth.checkAndStartInteraction === "function") {
+        window.TakoraAuth.checkAndStartInteraction(creator, "chat");
+    } else if (creator && window.openInteractionModal) {
         window.openInteractionModal(creator, "chat");
     } else {
         window.location.href = `friend_profile.html?id=${encodeURIComponent(creatorId)}&action=chat`;
@@ -357,6 +511,8 @@ const sortFeaturedCreators = sortCreatorsByNewestFirst;
 
 function renderHomeFeed() {
     renderStoriesRail();
+    renderSidebarSuggestions();
+    syncSidebarPlanCard();
 
     if (!homePeopleList) return;
 
@@ -583,6 +739,11 @@ window.switchTab = function (tabName) {
 
     window.scrollTo({ top: 0, behavior: "smooth" });
 
+    const allFilterBtn = document.getElementById("feedFilterAllBtn");
+    const savedFilterBtn = document.getElementById("feedFilterSavedBtn");
+    if (allFilterBtn) allFilterBtn.classList.toggle("active", normalizedTab === "explore");
+    if (savedFilterBtn) savedFilterBtn.classList.toggle("active", normalizedTab === "favorites");
+
     if (normalizedTab === "explore") renderHomeFeed();
     if (normalizedTab === "search") renderDiscoverFeed();
     if (normalizedTab === "bookings") renderChatsFeed();
@@ -805,6 +966,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     window.addEventListener("takora:auth-changed", () => {
+        syncSidebarPlanCard();
         if (currentTab === "bookings") {
             renderChatsFeed();
         }

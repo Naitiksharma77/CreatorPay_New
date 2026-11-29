@@ -145,41 +145,40 @@ function displayCreators(creators) {
             const isFav = favIds.includes(String(creator.id));
             const animDelay = Math.min(index * 30, 220);
 
-            const bannerImgHTML = image
-                ? `<img src="${escapeHTML(image)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';">`
-                : "";
-
             const avatarImgHTML = image
                 ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span style="display:none; align-items:center; justify-content:center; width:100%; height:100%;">${escapeHTML(initials)}</span>`
                 : `<span>${escapeHTML(initials)}</span>`;
 
+            const mediaHTML = image
+                ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" class="card-image" referrerpolicy="no-referrer" onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><div class="of-media-fallback" style="display:none;"><span style="font-size:34px;font-weight:800; color:#00AFF0;">${escapeHTML(initials)}</span><span>18+ Private Creator Profile</span></div>`
+                : `<div class="of-media-fallback"><span style="font-size:34px; font-weight:800; color:#00AFF0;">${escapeHTML(initials)}</span><span>18+ Private Creator Profile</span></div>`;
+
             return `
                 <article class="of-creator-card social-card" style="animation-delay:${animDelay}ms;" onclick="window.location.href='${profileLink}'" role="button" tabindex="0">
-                    <div class="of-card-banner">
-                        ${bannerImgHTML}
-                        <div class="of-banner-scrim"></div>
-                        <div class="of-banner-meta">18+ Verified Creator</div>
+                    <div class="of-post-top">
+                        <a href="${profileLink}" class="of-post-author-link" onclick="event.stopPropagation();">
+                            <div class="of-avatar-wrap">${avatarImgHTML}</div>
+                            <div class="of-author-meta">
+                                <div class="of-name-row">
+                                    <h2 class="of-creator-name">${escapeHTML(name)}</h2>
+                                    <span class="of-verified-icon" title="18+ Verified Creator">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10" fill="#00AFF0"></circle>
+                                            <path d="M8.5 12.2l2.4 2.4 4.8-5.1" stroke="#04131C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <div class="of-handle-line">${escapeHTML(handle)} · 18+ Verified</div>
+                            </div>
+                        </a>
                         <button type="button" class="card-fav-btn ${isFav ? "is-fav is-favorited" : ""}" data-fav-id="${escapeHTML(creator.id)}" onclick="toggleFavorite(event, '${escapeHTML(creator.id)}')" aria-label="Save ${escapeHTML(name)}">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? "#00AFF0" : "none"}" stroke="${isFav ? "#00AFF0" : "#F8FAFC"}" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? "#00AFF0" : "none"}" stroke="${isFav ? "#00AFF0" : "#CBD5E1"}" stroke-width="2.1"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                         </button>
                     </div>
-                    <div class="of-card-profile-row">
-                        <div class="of-avatar-wrap">${avatarImgHTML}</div>
-                        <div class="of-tier-hint">Chat · Voice · HD Video</div>
-                    </div>
-                    <div class="of-identity-block">
-                        <div class="of-name-row">
-                            <h2 class="of-creator-name">${escapeHTML(name)}</h2>
-                            <span class="of-verified-icon" title="18+ Verified Creator">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10" fill="#00AFF0"></circle>
-                                    <path d="M8.5 12.2l2.4 2.4 4.8-5.1" stroke="#04131C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
-                                </svg>
-                            </span>
-                        </div>
-                        <div class="of-handle-line">${escapeHTML(handle)} · 18+ Verified</div>
+                    <div class="of-post-caption-wrap">
                         <p class="card-bio-text">${escapeHTML(bio)}</p>
                     </div>
+                    <div class="of-media-frame">${mediaHTML}</div>
                     <div class="card-content-wrap">
                         <div class="card-actions-row">
                             <a class="btn-view-profile" href="${profileLink}" onclick="event.stopPropagation();">View Profile</a>
