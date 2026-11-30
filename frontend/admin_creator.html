@@ -4,598 +4,483 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F8FAFC">
-    <title>Takora — Admin &amp; Subscription Dashboard</title>
-
+    <title>Takora Admin — Subscriptions &amp; Creators</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="admin_creator_styles.css">
 </head>
-
 <body>
 
-    <div class="app-layout">
+    <div class="admin-shell">
 
-        <!-- Left Sidebar -->
-        <aside class="dashboard-sidebar">
-            <a href="creator_home.html" class="sidebar-logo" title="Takora Home">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                </svg>
-            </a>
+        <!-- Desktop Left Sidebar (Hidden on Mobile, replaced by Thumb Bottom Bar) -->
+        <aside class="desktop-sidebar" aria-label="Admin Navigation">
+            <div class="sidebar-top">
+                <a href="index.html" class="sidebar-brand" title="Back to Takora">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                            <path d="M2 17l10 5 10-5"></path>
+                            <path d="M2 12l10 5 10-5"></path>
+                        </svg>
+                    </span>
+                    <span class="brand-title">Takora Admin</span>
+                </a>
+            </div>
 
-            <nav class="sidebar-nav" aria-label="Admin Navigation">
-                <button type="button" class="nav-icon-btn active" title="Dashboard Overview" id="navDashboardBtn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
+            <nav class="sidebar-nav">
+                <button type="button" class="sidebar-nav-btn active" data-tab="overview">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                        <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                        <rect x="3" y="16" width="7" height="5" rx="1"></rect>
                     </svg>
+                    <span>Overview</span>
                 </button>
 
-                <button type="button" class="nav-icon-btn" title="Subscription Analytics" id="navSubscriptionsBtn" onclick="document.getElementById('subscriptionsSection').scrollIntoView({ behavior: 'smooth' })">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                <button type="button" class="sidebar-nav-btn" data-tab="subscriptions">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="1" y="4" width="22" height="16" rx="2"></rect>
                         <line x1="1" y1="10" x2="23" y2="10"></line>
                     </svg>
+                    <span>Subscriptions</span>
                 </button>
 
-                <button type="button" class="nav-icon-btn" title="Creator Directory" id="navCreatorsBtn" onclick="document.getElementById('creatorsSection').scrollIntoView({ behavior: 'smooth' })">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="sidebar-nav-btn" data-tab="creators">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                         <circle cx="9" cy="7" r="4"></circle>
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                         <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
+                    <span>Creators</span>
                 </button>
-
-                <a href="pricing.html" class="nav-icon-btn" title="Membership Plans" target="_blank" rel="noopener">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                    </svg>
-                </a>
-
-                <a href="explore.html" class="nav-icon-btn" title="Explore Creators" target="_blank" rel="noopener">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                </a>
             </nav>
 
             <div class="sidebar-footer">
-                <a href="creator_home.html" class="nav-icon-btn" title="Return to Takora App">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                <a href="index.html" class="sidebar-back-link">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 18l-6-6 6-6"></path>
                     </svg>
+                    <span>Exit to Takora</span>
                 </a>
             </div>
         </aside>
 
-        <!-- Main Dashboard Canvas -->
-        <main class="dashboard-main-area">
+        <!-- Main Workspace -->
+        <div class="workspace-column">
 
-            <header class="dashboard-topbar">
-                <div class="topbar-search-wrap">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input
-                        type="text"
-                        class="topbar-search-input"
-                        id="globalSearchInput"
-                        placeholder="Search creators or subscriber emails..."
-                        aria-label="Search"
-                    >
+            <!-- Mobile-First Sticky Top App Bar (54px) -->
+            <header class="top-appbar">
+                <div class="top-appbar-left">
+                    <a href="index.html" class="mobile-back-btn" aria-label="Back to Takora" title="Back to Takora">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M15 18l-6-6 6-6"></path>
+                        </svg>
+                    </a>
+                    <h1 class="top-appbar-title" id="activeViewTitle">Overview</h1>
                 </div>
 
-                <div class="topbar-right-group">
-                    <div class="date-pill" id="currentDatePill">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--dash-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                        <span id="datePillText">Today</span>
-                    </div>
-
-                    <button type="button" class="topbar-icon-btn" id="manualRefreshBtn" title="Refresh Live Data">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <div class="top-appbar-actions">
+                    <button type="button" class="icon-touch-btn" id="manualRefreshBtn" aria-label="Refresh metrics" title="Refresh live metrics">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="23 4 23 10 17 10"></polyline>
                             <polyline points="1 20 1 14 7 14"></polyline>
                             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                         </svg>
                     </button>
-
-                    <img
-                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80"
-                        alt="Admin Profile"
-                        class="topbar-avatar"
-                        title="Takora Admin"
-                    >
+                    <button type="button" class="primary-top-btn" id="topAddCreatorBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Add Creator</span>
+                    </button>
                 </div>
             </header>
 
-            <section class="greeting-row">
-                <div>
-                    <h1 class="greeting-title">Takora Admin Overview</h1>
-                    <p class="greeting-sub">Monthly membership subscriptions, Razorpay AutoPay health, and creator management.</p>
-                </div>
+            <main class="main-content">
 
-                <div class="period-select-wrap" role="group" aria-label="Date range selector">
-                    <button type="button" class="period-btn" data-period="today">Today</button>
-                    <button type="button" class="period-btn active" data-period="7d">Last 7 Days</button>
-                    <button type="button" class="period-btn" data-period="30d">This Month</button>
-                    <button type="button" class="period-btn" data-period="lifetime">Lifetime</button>
-                </div>
-            </section>
-
-            <!-- SECTION 1: TOP OVERVIEW METRICS -->
-            <section class="dashboard-overview-grid" aria-label="Overview Metrics">
-                <div class="stats-subgrid-2x2">
-                    <!-- Card 1: Primary Blue MRR Highlight -->
-                    <div class="stat-box primary-blue">
-                        <div class="stat-box-top">
-                            <span class="stat-label">Monthly Recurring (MRR)</span>
-                            <span class="arrow-badge-btn" aria-hidden="true">₹</span>
+                <!-- TAB 1: OVERVIEW -->
+                <section class="tab-panel active" id="panel-overview" aria-label="Dashboard Overview">
+                    <div class="panel-header-row">
+                        <div>
+                            <h2 class="panel-heading">Revenue &amp; Growth</h2>
+                            <p class="panel-meta" id="overviewDateLine">Live subscription &amp; creator metrics</p>
                         </div>
-                        <div class="stat-value" id="statMrr">₹0</div>
-                        <div class="stat-bottom-row">
-                            <span class="trend-pill" id="statActiveSubsTrend">0 active</span>
-                            <span class="stat-sub">Active recurring plans</span>
+
+                        <div class="period-segmented" role="group" aria-label="Time period filter">
+                            <button type="button" class="period-btn" data-period="today">Today</button>
+                            <button type="button" class="period-btn active" data-period="7d">7 Days</button>
+                            <button type="button" class="period-btn" data-period="30d">30 Days</button>
+                            <button type="button" class="period-btn" data-period="lifetime">All</button>
                         </div>
                     </div>
 
-                    <!-- Card 2: Period Subscription Revenue -->
-                    <div class="stat-box">
-                        <div class="stat-box-top">
-                            <span class="stat-label">Subscription revenue</span>
-                            <span class="arrow-badge-btn" aria-hidden="true">↗</span>
+                    <!-- Core 4 KPI Grid (2x2 Mobile, 4x1 Desktop) -->
+                    <div class="kpi-grid">
+                        <article class="kpi-card highlight">
+                            <span class="kpi-label">Monthly Recurring</span>
+                            <div class="kpi-value" id="statMrr">₹0</div>
+                            <div class="kpi-meta"><span id="statActiveSubsTrend">0 active</span> · AutoPay</div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <span class="kpi-label">Period Revenue</span>
+                            <div class="kpi-value" id="statRevenue">₹0</div>
+                            <div class="kpi-meta"><span id="statRevenueTrend">0 settled</span> · Razorpay</div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <span class="kpi-label">Active Members</span>
+                            <div class="kpi-value" id="statActiveSubs">0</div>
+                            <div class="kpi-meta"><span id="statSubscribersTotal">0 total</span> · Paid</div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <span class="kpi-label">Creators &amp; Users</span>
+                            <div class="kpi-value" id="statCreatorsCount">0</div>
+                            <div class="kpi-meta"><span id="statRegisteredUsers">0</span> users · <span id="statVisitorsCount">0</span> visitors</div>
+                        </article>
+                    </div>
+
+                    <!-- Daily Settled Revenue Chart -->
+                    <section class="surface-block" aria-label="Subscription Revenue Chart">
+                        <div class="surface-block-header">
+                            <div>
+                                <h3 class="block-title">Daily Settled Revenue</h3>
+                                <p class="block-sub" id="barChartSubtitle">Last 7 Days · Tap a bar for details</p>
+                            </div>
+                            <div class="chart-selected-readout" id="chartSelectedReadout" aria-live="polite"></div>
                         </div>
-                        <div class="stat-value" id="statRevenue">₹0</div>
-                        <div class="stat-bottom-row">
-                            <span class="trend-pill up" id="statRevenueTrend">0 verified</span>
-                            <span class="stat-sub">Razorpay settled</span>
-                        </div>
+                        <div class="chart-wrap" id="revenueBarChartContainer"></div>
+                    </section>
+
+                    <!-- Compact Plan Tier Summary + Quick Links -->
+                    <div class="overview-split-row">
+                        <section class="surface-block">
+                            <div class="surface-block-header">
+                                <div>
+                                    <h3 class="block-title">Active Plan Tiers</h3>
+                                    <p class="block-sub"><span id="statPaymentSuccessRate">100%</span> settlement rate · <span id="statFailedSummary">0 failed · 0 cancelled</span></p>
+                                </div>
+                                <button type="button" class="text-link-btn" onclick="switchAdminTab('subscriptions')">Details →</button>
+                            </div>
+                            <div class="tier-list">
+                                <div class="tier-row">
+                                    <div class="tier-name">Basic Chat <span class="tier-price">₹9/mo</span></div>
+                                    <div class="tier-count" id="overviewBasicCount">0</div>
+                                </div>
+                                <div class="tier-row">
+                                    <div class="tier-name">Pro Chat &amp; Voice <span class="tier-price">₹29/mo</span></div>
+                                    <div class="tier-count" id="overviewProCount">0</div>
+                                </div>
+                                <div class="tier-row">
+                                    <div class="tier-name">Premium Full Access <span class="tier-price">₹99/mo</span></div>
+                                    <div class="tier-count" id="overviewPremiumCount">0</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="surface-block">
+                            <div class="surface-block-header">
+                                <div>
+                                    <h3 class="block-title">Recent Payments</h3>
+                                    <p class="block-sub">Latest Razorpay AutoPay activity</p>
+                                </div>
+                                <button type="button" class="text-link-btn" onclick="switchAdminTab('subscriptions')">View all →</button>
+                            </div>
+                            <div id="overviewRecentTxList" class="compact-list">
+                                <div class="empty-inline">Loading recent payments...</div>
+                            </div>
+                        </section>
                     </div>
+                </section>
 
-                    <!-- Card 3: Active Subscribers -->
-                    <div class="stat-box">
-                        <div class="stat-box-top">
-                            <span class="stat-label">Active subscriptions</span>
-                            <span class="arrow-badge-btn" aria-hidden="true">✓</span>
-                        </div>
-                        <div class="stat-value" id="statActiveSubs">0</div>
-                        <div class="stat-bottom-row">
-                            <span class="trend-pill blue" id="statSubscribersTotal">0 total</span>
-                            <span class="stat-sub">Unique subscribers</span>
-                        </div>
-                    </div>
-
-                    <!-- Card 4: Registered Free Accounts -->
-                    <div class="stat-box">
-                        <div class="stat-box-top">
-                            <span class="stat-label">Registered users</span>
-                            <span class="arrow-badge-btn" aria-hidden="true">☺</span>
-                        </div>
-                        <div class="stat-value" id="statRegisteredUsers">0</div>
-                        <div class="stat-bottom-row">
-                            <span class="trend-pill up" id="statVisitorsTrend">0 visitors</span>
-                            <span class="stat-sub">Free signup enabled</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Revenue Bar Chart -->
-                <div class="bar-chart-card">
-                    <div class="bar-chart-header">
-                        <div class="chart-header-titles">
-                            <h3>Subscription Revenue</h3>
-                            <p id="barChartSubtitle">Daily settled Razorpay subscription volume</p>
-                        </div>
-                        <button type="button" class="chart-arrow-btn" title="Refresh Chart" aria-label="Refresh chart" onclick="loadAnalytics(currentPeriod, true)">↻</button>
-                    </div>
-
-                    <div class="chart-canvas-wrap" id="revenueBarChartContainer"></div>
-                </div>
-            </section>
-
-            <!-- SECTION 2: MIDDLE ROW -->
-            <section class="dashboard-middle-grid" aria-label="Payment Health and Categories">
-                <div class="status-wavy-card">
-                    <div class="wavy-top-icon" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                    </div>
-
-                    <svg class="wavy-card-bg-lines" width="140" height="100" viewBox="0 0 140 100" fill="none">
-                        <path d="M10 20 C 40 80, 80 10, 130 60" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4,4"/>
-                        <path d="M20 40 C 50 100, 90 30, 140 80" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-
-                    <div>
-                        <div class="wavy-main-count"><span id="statPaymentSuccessRate">100%</span> settled</div>
-                        <p class="wavy-subtext"><strong id="statFailedSummary">0 failed · 0 cancelled</strong> subscription checks.</p>
-                    </div>
-                </div>
-
-                <div class="status-wavy-card">
-                    <div class="wavy-top-icon" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                    </div>
-
-                    <svg class="wavy-card-bg-lines" width="140" height="100" viewBox="0 0 140 100" fill="none">
-                        <path d="M10 15 C 50 60, 90 10, 140 50" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M20 35 C 60 80, 100 30, 150 70" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-dasharray="3,3"/>
-                    </svg>
-
-                    <div>
-                        <div class="wavy-main-count"><span id="statCustomersCount">0</span> creators</div>
-                        <p class="wavy-subtext"><strong>Centralized plans</strong> apply across all profiles.</p>
-                    </div>
-                </div>
-
-                <div class="donut-chart-card">
-                    <div class="bar-chart-header" style="margin-bottom: 8px;">
-                        <div class="chart-header-titles">
-                            <h3>Creators by Category</h3>
-                            <p>Directory breakdown</p>
+                <!-- TAB 2: SUBSCRIPTIONS & PAYMENTS -->
+                <section class="tab-panel" id="panel-subscriptions" aria-label="Subscriptions and Payments">
+                    <div class="panel-header-row">
+                        <div>
+                            <h2 class="panel-heading">Subscriptions &amp; AutoPay</h2>
+                            <p class="panel-meta">Plan distribution and verified Razorpay payment log</p>
                         </div>
                     </div>
 
-                    <div class="donut-inner-content">
-                        <div class="donut-svg-wrap" id="donutSvgWrap"></div>
-                        <div class="donut-legend" id="donutLegend"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 3: SUBSCRIPTION ANALYTICS & TRANSACTIONS -->
-            <section class="subscription-section" id="subscriptionsSection" aria-label="Subscription Plan Analytics">
-                <div class="section-header-flex">
-                    <div>
-                        <h2 class="section-heading">Subscription Analytics &amp; AutoPay</h2>
-                        <p class="section-sub">Real-time plan distribution and Razorpay subscription payment log.</p>
-                    </div>
-                    <a href="pricing.html" target="_blank" rel="noopener" class="action-icon-btn blue">View Public Plans Page ↗</a>
-                </div>
-
-                <div class="plan-breakdown-grid">
-                    <div class="plan-stat-tile blue-soft">
-                        <div class="plan-stat-label">Basic Plan (₹9/mo)</div>
-                        <div class="plan-stat-value" id="subPlanBasicCount">0</div>
-                        <div class="plan-stat-note">Active chat subscribers</div>
-                    </div>
-                    <div class="plan-stat-tile blue-soft">
-                        <div class="plan-stat-label">Pro Plan (₹29/mo)</div>
-                        <div class="plan-stat-value" id="subPlanProCount">0</div>
-                        <div class="plan-stat-note">Active chat + voice subscribers</div>
-                    </div>
-                    <div class="plan-stat-tile green-soft">
-                        <div class="plan-stat-label">Premium Plan (₹99/mo)</div>
-                        <div class="plan-stat-value" id="subPlanPremiumCount">0</div>
-                        <div class="plan-stat-note">Active full-access subscribers</div>
-                    </div>
-                    <div class="plan-stat-tile amber-soft">
-                        <div class="plan-stat-label">Cancelled / Failed</div>
-                        <div class="plan-stat-value"><span id="subCancelledCount">0</span> / <span id="subFailedCount">0</span></div>
-                        <div class="plan-stat-note">AutoPay cancellations &amp; failures</div>
-                    </div>
-                </div>
-
-                <div class="table-responsive-wrapper">
-                    <table class="creator-data-table" aria-label="Subscription transactions">
-                        <thead>
-                            <tr>
-                                <th>Subscriber</th>
-                                <th>Plan</th>
-                                <th>Amount</th>
-                                <th>Method</th>
-                                <th>Status</th>
-                                <th>Payment ID</th>
-                                <th style="text-align: right;">Date</th>
-                            </tr>
-                        </thead>
-                        <tbody id="subTransactionsTableBody">
-                            <tr>
-                                <td colspan="7" style="text-align: center; color: var(--dash-text-secondary); padding: 28px;">
-                                    No subscription transactions recorded yet.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- SECTION 4: PARTNER & CREATOR DIRECTORY -->
-            <section class="creator-section" id="creatorsSection" aria-label="Partner and Creator Management">
-                <div class="creator-section-header">
-                    <h2 class="creator-section-title">Creator Directory</h2>
-                </div>
-
-                <div class="status-pill-cards-row">
-                    <div class="mini-banner-card blue">
-                        <span class="mini-banner-title">Listed Creators</span>
-                        <div class="mini-banner-val-row">
-                            <span class="mini-banner-val" id="bannerTotalCreators">0</span>
-                            <span class="mini-banner-tag" style="background: #DBEAFE; color: #1D4ED8;">Active</span>
+                    <div class="plan-grid-4">
+                        <div class="plan-card">
+                            <span class="plan-card-label">Basic · ₹9/mo</span>
+                            <div class="plan-card-value" id="subPlanBasicCount">0</div>
+                            <span class="plan-card-sub">Chat access</span>
+                        </div>
+                        <div class="plan-card">
+                            <span class="plan-card-label">Pro · ₹29/mo</span>
+                            <div class="plan-card-value" id="subPlanProCount">0</div>
+                            <span class="plan-card-sub">Chat + Voice</span>
+                        </div>
+                        <div class="plan-card">
+                            <span class="plan-card-label">Premium · ₹99/mo</span>
+                            <div class="plan-card-value" id="subPlanPremiumCount">0</div>
+                            <span class="plan-card-sub">Full access</span>
+                        </div>
+                        <div class="plan-card">
+                            <span class="plan-card-label">Cancelled / Failed</span>
+                            <div class="plan-card-value"><span id="subCancelledCount">0</span> / <span id="subFailedCount">0</span></div>
+                            <span class="plan-card-sub">AutoPay exits</span>
                         </div>
                     </div>
 
-                    <div class="mini-banner-card indigo">
-                        <span class="mini-banner-title">Verified Profiles</span>
-                        <div class="mini-banner-val-row">
-                            <span class="mini-banner-val" id="bannerVerifiedProfiles">0</span>
-                            <span class="mini-banner-tag" style="background: #E0E7FF; color: #3730A3;">100% Safe</span>
+                    <section class="surface-block">
+                        <div class="toolbar-row">
+                            <div class="search-field">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input type="search" id="txSearchInput" placeholder="Filter by email, plan, or payment ID..." aria-label="Search subscription transactions">
+                            </div>
+                            <span class="count-label" id="txCountLabel">0 transactions</span>
                         </div>
-                    </div>
 
-                    <div class="mini-banner-card amber">
-                        <span class="mini-banner-title">Active Paid Members</span>
-                        <div class="mini-banner-val-row">
-                            <span class="mini-banner-val" id="bannerActiveMembers">0</span>
-                            <span class="mini-banner-tag" style="background: #FEF3C7; color: #B45309;">Unlocked</span>
+                        <!-- Mobile Card List -->
+                        <div class="mobile-cards-list" id="subTransactionsMobileList"></div>
+
+                        <!-- Desktop Data Table -->
+                        <div class="desktop-table-wrap">
+                            <table class="data-table" aria-label="Subscription transactions">
+                                <thead>
+                                    <tr>
+                                        <th>Subscriber</th>
+                                        <th>Plan</th>
+                                        <th class="align-right">Amount</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                        <th>Payment ID</th>
+                                        <th class="align-right">Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subTransactionsTableBody"></tbody>
+                            </table>
                         </div>
-                    </div>
+                    </section>
+                </section>
 
-                    <div class="mini-banner-card emerald">
-                        <span class="mini-banner-title">Settled Payments</span>
-                        <div class="mini-banner-val-row">
-                            <span class="mini-banner-val" id="bannerSettledPayments">0</span>
-                            <span class="mini-banner-tag" style="background: #DCFCE7; color: #15803D;">Razorpay</span>
+                <!-- TAB 3: CREATORS DIRECTORY -->
+                <section class="tab-panel" id="panel-creators" aria-label="Creator Directory">
+                    <div class="panel-header-row">
+                        <div>
+                            <h2 class="panel-heading">Creators Directory</h2>
+                            <p class="panel-meta">Add, edit, or remove profiles shown on Takora</p>
                         </div>
-                    </div>
-                </div>
-
-                <div class="list-action-toolbar">
-                    <div class="toolbar-left">
-                        <div class="table-search-box">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            <input
-                                type="search"
-                                id="adminSearchInput"
-                                placeholder="Search creators by name or category..."
-                                aria-label="Search creators"
-                            >
-                        </div>
-                        <span class="list-count-badge" id="creatorCount">0 creators</span>
-                    </div>
-
-                    <div class="toolbar-right">
-                        <button type="button" class="add-creator-cta-btn" id="addCreatorButton">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <button type="button" class="primary-cta-btn" id="addCreatorButton">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                             </svg>
                             <span>Add Creator</span>
                         </button>
                     </div>
-                </div>
 
-                <div class="table-responsive-wrapper">
-                    <table class="creator-data-table">
-                        <thead>
-                            <tr>
-                                <th>Creator Name</th>
-                                <th>Category &amp; Interests</th>
-                                <th>Bio &amp; Highlights</th>
-                                <th>Status</th>
-                                <th style="text-align: right;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="creatorListTableBody">
-                            <tr>
-                                <td colspan="5" style="text-align: center; color: var(--dash-text-tertiary); padding: 40px;">
-                                    Loading creators...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                    <section class="surface-block">
+                        <div class="toolbar-row">
+                            <div class="search-field">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input type="search" id="adminSearchInput" placeholder="Search creators by name or category..." aria-label="Search creators">
+                            </div>
+                            <span class="count-label" id="creatorCount">0 creators</span>
+                        </div>
 
-        </main>
+                        <!-- Mobile Touch Cards -->
+                        <div class="mobile-cards-list" id="creatorMobileCards"></div>
+
+                        <!-- Desktop Data Table -->
+                        <div class="desktop-table-wrap">
+                            <table class="data-table" aria-label="Creators table">
+                                <thead>
+                                    <tr>
+                                        <th>Creator</th>
+                                        <th>Category &amp; Tags</th>
+                                        <th>Bio</th>
+                                        <th class="align-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="creatorListTableBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- Mobile Fixed Bottom Tab Bar (Thumb Zone) -->
+        <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+            <button type="button" class="bottom-tab-btn active" data-tab="overview">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                    <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                    <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+                </svg>
+                <span>Overview</span>
+            </button>
+
+            <button type="button" class="bottom-tab-btn" data-tab="subscriptions">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="1" y="4" width="22" height="16" rx="2"></rect>
+                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+                <span>Subscriptions</span>
+            </button>
+
+            <button type="button" class="bottom-tab-btn" data-tab="creators">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Creators</span>
+            </button>
+        </nav>
+
     </div>
 
-    <!-- ADD CREATOR MODAL -->
-    <div id="creatorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
-        <div class="modal-dialog">
-            <div class="modal-dialog-header">
-                <h2 id="addModalTitle">Add New Creator</h2>
-                <button id="closeModalButton" class="close-x-btn" type="button" aria-label="Close dialog">&times;</button>
+    <!-- ADD CREATOR SHEET / MODAL -->
+    <div id="creatorModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+        <div class="sheet-dialog">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="sheet-header">
+                <h2 id="addModalTitle">Add Creator</h2>
+                <button id="closeModalButton" class="sheet-close-btn" type="button" aria-label="Close">&times;</button>
             </div>
 
-            <form id="creatorForm">
-                <div class="form-field-group">
+            <form id="creatorForm" class="sheet-form">
+                <div class="field-group">
                     <label for="creatorName">Creator Name</label>
                     <input type="text" id="creatorName" placeholder="e.g. Tanvi Thakur" required>
                 </div>
 
-                <div class="form-field-group">
-                    <label for="creatorCategory">Category</label>
-                    <input type="text" id="creatorCategory" placeholder="e.g. Fashion &amp; Lifestyle">
+                <div class="field-row-2">
+                    <div class="field-group">
+                        <label for="creatorCategory">Category</label>
+                        <input type="text" id="creatorCategory" placeholder="e.g. Lifestyle">
+                    </div>
+                    <div class="field-group">
+                        <label for="creatorAge">Age</label>
+                        <input type="number" id="creatorAge" placeholder="e.g. 24" min="18" max="100">
+                    </div>
                 </div>
 
-                <div class="form-field-group">
+                <div class="field-group">
+                    <label for="creatorLocation">Location</label>
+                    <input type="text" id="creatorLocation" placeholder="e.g. Mumbai, India">
+                </div>
+
+                <div class="field-group">
                     <label for="creatorBio">Bio</label>
                     <textarea id="creatorBio" placeholder="Short creator introduction" rows="3"></textarea>
                 </div>
 
-                <div class="form-field-group">
-                    <label for="creatorAge">Creator Age</label>
-                    <input type="number" id="creatorAge" placeholder="e.g. 24" min="18" max="100">
+                <div class="field-group">
+                    <label for="creatorTags">Tags (comma-separated)</label>
+                    <input type="text" id="creatorTags" placeholder="e.g. Live Chat, Video Calls, VIP">
                 </div>
 
-                <div class="form-field-group">
-                    <label for="creatorLocation">Creator Location</label>
-                    <input type="text" id="creatorLocation" placeholder="e.g. Mumbai, India">
-                </div>
-
-                <div class="form-field-group">
-                    <label for="creatorTags">Interests / Tags (comma-separated)</label>
-                    <input type="text" id="creatorTags" placeholder="e.g. Coffee &amp; Conversation, Fine Dining, Casual Walk">
-                </div>
-
-                <div class="form-field-group">
+                <div class="field-group">
                     <label for="creatorImage">Profile Photo</label>
-                    <input type="file" id="creatorImage" accept="image/*">
+                    <input type="file" id="creatorImage" accept="image/*" class="file-input">
                 </div>
 
-                <button type="submit" class="modal-submit-btn">Save Creator</button>
+                <button type="submit" class="sheet-submit-btn">Save Creator</button>
             </form>
         </div>
     </div>
 
-    <!-- EDIT CREATOR MODAL -->
-    <div id="editCreatorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
-        <div class="modal-dialog">
-            <div class="modal-dialog-header">
-                <h2 id="editModalTitle">Edit Creator Profile</h2>
-                <button id="closeEditModalButton" class="close-x-btn" type="button" aria-label="Close dialog">&times;</button>
+    <!-- EDIT CREATOR SHEET / MODAL -->
+    <div id="editCreatorModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="sheet-dialog">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="sheet-header">
+                <h2 id="editModalTitle">Edit Creator</h2>
+                <button id="closeEditModalButton" class="sheet-close-btn" type="button" aria-label="Close">&times;</button>
             </div>
 
-            <form id="editCreatorForm">
+            <form id="editCreatorForm" class="sheet-form">
                 <input type="hidden" id="editCreatorId">
                 <input type="hidden" id="editExistingProfileImage">
                 <input type="hidden" id="editCreatorPrice" value="49">
 
-                <div class="form-field-group">
+                <div class="field-group">
                     <label for="editCreatorName">Creator Name</label>
                     <input type="text" id="editCreatorName" required>
                 </div>
 
-                <div class="form-field-group">
-                    <label for="editCreatorCategory">Category</label>
-                    <input type="text" id="editCreatorCategory">
+                <div class="field-row-2">
+                    <div class="field-group">
+                        <label for="editCreatorCategory">Category</label>
+                        <input type="text" id="editCreatorCategory">
+                    </div>
+                    <div class="field-group">
+                        <label for="editCreatorAge">Age</label>
+                        <input type="number" id="editCreatorAge" placeholder="e.g. 24" min="18" max="100">
+                    </div>
                 </div>
 
-                <div class="form-field-group">
+                <div class="field-group">
+                    <label for="editCreatorLocation">Location</label>
+                    <input type="text" id="editCreatorLocation" placeholder="e.g. Mumbai, India">
+                </div>
+
+                <div class="field-group">
                     <label for="editCreatorBio">Bio</label>
                     <textarea id="editCreatorBio" rows="3"></textarea>
                 </div>
 
-                <div class="form-field-group">
-                    <label for="editCreatorAge">Creator Age</label>
-                    <input type="number" id="editCreatorAge" placeholder="e.g. 24" min="18" max="100">
+                <div class="field-group">
+                    <label for="editCreatorTags">Tags (comma-separated)</label>
+                    <input type="text" id="editCreatorTags" placeholder="e.g. Live Chat, Video Calls, VIP">
                 </div>
 
-                <div class="form-field-group">
-                    <label for="editCreatorLocation">Creator Location</label>
-                    <input type="text" id="editCreatorLocation" placeholder="e.g. Mumbai, India">
-                </div>
-
-                <div class="form-field-group">
-                    <label for="editCreatorTags">Interests / Tags (comma-separated)</label>
-                    <input type="text" id="editCreatorTags" placeholder="e.g. Coffee &amp; Conversation, Fine Dining, Casual Walk">
-                </div>
-
-                <div class="form-field-group">
+                <div class="field-group">
                     <label>Profile Photo</label>
-                    <div class="current-photo-preview-box">
-                        <img id="editImagePreview" src="" alt="Current Profile" class="preview-thumb">
-                        <div style="flex: 1;">
-                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-                                <strong style="font-size: 13px; color: var(--dash-text-primary);" id="editPhotoStatusTitle">Current Photo Preserved</strong>
-                                <span id="editPhotoBadge" class="status-badge verified" style="font-size: 10px; padding: 2px 7px;">Kept Safe</span>
-                            </div>
-                            <span style="font-size: 11.5px; color: var(--dash-text-secondary); display: block;" id="editPhotoStatusSub">You do not need to re-upload. Your existing photo will be kept.</span>
-                            <button type="button" id="revertPhotoBtn" style="display: none; margin-top: 6px; background: #FFF; border: 1px solid var(--dash-border); border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; color: var(--dash-blue); font-weight: 600;">Revert to current photo</button>
+                    <div class="photo-preview-row">
+                        <img id="editImagePreview" src="" alt="Creator profile preview" class="preview-thumb" referrerpolicy="no-referrer">
+                        <div class="photo-preview-meta">
+                            <strong id="editPhotoStatusTitle">Current Photo Preserved</strong>
+                            <span id="editPhotoStatusSub">Existing photo stays saved unless replaced.</span>
+                            <button type="button" id="revertPhotoBtn" class="revert-btn" hidden>Revert to saved photo</button>
                         </div>
                     </div>
-                    <label for="editProfileImage" style="font-size: 11.5px; color: var(--dash-text-secondary); margin-top: 4px;">Choose new photo (optional):</label>
-                    <input type="file" id="editProfileImage" accept="image/*">
+                    <input type="file" id="editProfileImage" accept="image/*" class="file-input" aria-label="Upload replacement photo">
                 </div>
 
-                <button type="submit" class="modal-submit-btn">Update Creator</button>
+                <button type="submit" class="sheet-submit-btn">Update Creator</button>
             </form>
         </div>
     </div>
 
-    <!-- MANAGE AVAILABLE DATES MODAL -->
-    <div id="datesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="datesModalTitle">
-        <div class="modal-dialog" style="max-width: 480px;">
-            <div class="modal-dialog-header">
-                <div>
-                    <h2 id="datesModalTitle" style="font-size: 17px; font-weight: 700; color: var(--dash-text-primary);">Manage Available Dates</h2>
-                    <p id="datesModalSubtitle" style="font-size: 12px; color: var(--dash-text-secondary); margin-top: 2px;">
-                        Select active schedule dates for this creator profile.
-                    </p>
-                </div>
-                <button id="closeDatesModalButton" class="close-x-btn" type="button" aria-label="Close dialog">&times;</button>
+    <!-- CONFIRM REMOVE CREATOR SHEET / MODAL -->
+    <div id="deleteConfirmModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+        <div class="sheet-dialog sheet-dialog-sm">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="sheet-header">
+                <h2 id="deleteConfirmTitle">Remove Creator</h2>
+                <button id="closeDeleteConfirmBtn" class="sheet-close-btn" type="button" aria-label="Close">&times;</button>
             </div>
-
-            <div class="dates-modal-body">
-                <div id="datesCreatorPreview" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #EFF6FF; border: 1px solid #DBEAFE; border-radius: 12px; margin-bottom: 16px;">
-                    <img id="datesCreatorAvatar" src="" alt="" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; border: 2px solid #FFF;">
-                    <div>
-                        <strong id="datesCreatorName" style="display: block; font-size: 13.5px; color: #0F172A;">Creator</strong>
-                        <span id="datesCreatorMeta" style="font-size: 11.5px; color: #1D4ED8; font-weight: 600;">0 dates currently enabled</span>
-                    </div>
-                </div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <button type="button" id="prevMonthBtn" class="action-icon-btn" style="padding: 4px 10px; font-size: 14px;" title="Previous Month">‹</button>
-                        <span id="calendarMonthTitle" style="font-size: 13.5px; font-weight: 700; color: #0F172A;">November 2026</span>
-                        <button type="button" id="nextMonthBtn" class="action-icon-btn" style="padding: 4px 10px; font-size: 14px;" title="Next Month">›</button>
-                    </div>
-                    <div style="display: flex; gap: 6px;">
-                        <button type="button" id="quickNext7Btn" style="font-size: 11px; padding: 5px 9px; background: #EFF6FF; border: 1px solid #DBEAFE; border-radius: 7px; cursor: pointer; color: #1D4ED8; font-weight: 700;">+ Next 7 Days</button>
-                        <button type="button" id="quickClearBtn" style="font-size: 11px; padding: 5px 9px; background: #FFF; border: 1px solid #E2E8F0; border-radius: 7px; cursor: pointer; color: #64748B;">Clear</button>
-                    </div>
-                </div>
-
-                <div class="calendar-grid-wrap" style="background: #FFF; border: 1px solid #DBEAFE; border-radius: 14px; padding: 12px;">
-                    <div style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 700; color: #64748B; margin-bottom: 8px;">
-                        <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
-                    </div>
-                    <div id="calendarDaysGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;"></div>
-                </div>
-
-                <div style="margin-top: 12px; font-size: 11.5px; color: #64748B; display: flex; align-items: center; justify-content: space-between;">
-                    <span style="display: inline-flex; align-items: center; gap: 6px;">
-                        <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2563EB;"></span>
-                        Blue = Available date
-                    </span>
-                    <strong id="selectedDatesSummaryText" style="color: #1D4ED8;">0 dates selected</strong>
-                </div>
-
-                <div style="margin-top: 18px; display: flex; gap: 10px;">
-                    <button type="button" id="cancelDatesBtn" class="modal-submit-btn" style="background: #F1F5F9; color: #475569; box-shadow: none; flex: 1;">Cancel</button>
-                    <button type="button" id="saveDatesBtn" class="modal-submit-btn" style="flex: 2;">Save Available Dates</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- INLINE CONFIRM DELETE MODAL -->
-    <div id="deleteConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
-        <div class="modal-dialog" style="max-width: 400px;">
-            <div class="modal-dialog-header">
-                <h2 id="deleteConfirmTitle">Remove Creator?</h2>
-                <button id="closeDeleteConfirmBtn" class="close-x-btn" type="button" aria-label="Close">&times;</button>
-            </div>
-            <p id="deleteConfirmBody" style="font-size: 14px; color: var(--dash-text-secondary); margin-bottom: 20px;">
+            <p id="deleteConfirmBody" class="confirm-copy">
                 This creator will be removed from the public Takora directory.
             </p>
-            <div style="display: flex; gap: 10px;">
-                <button type="button" id="abortDeleteBtn" class="modal-submit-btn" style="background: #F1F5F9; color: #0F172A; box-shadow: none; flex: 1;">Cancel</button>
-                <button type="button" id="confirmDeleteBtn" class="modal-submit-btn danger" style="flex: 1;">Remove</button>
+            <div class="confirm-actions">
+                <button type="button" id="abortDeleteBtn" class="sheet-secondary-btn">Cancel</button>
+                <button type="button" id="confirmDeleteBtn" class="sheet-submit-btn danger">Remove</button>
             </div>
         </div>
     </div>
-
-    <!-- Chart Tooltip -->
-    <div id="chartTooltip" style="position: absolute; display: none; background: #0F172A; color: #FFF; padding: 6px 12px; border-radius: 8px; font-size: 11px; pointer-events: none; z-index: 100;"></div>
 
     <script src="admin_creator_app.js"></script>
 </body>
