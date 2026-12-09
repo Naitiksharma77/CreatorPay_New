@@ -160,4 +160,32 @@ function displayCreators(creators) {
 // START APP
 // ===============================
 
+// ===============================
+// GOOGLE ANALYTICS - PROFILE CLICKS
+// ===============================
+
+creatorList.addEventListener("click", function (event) {
+    const profileButton = event.target.closest(
+        ".view-profile-button"
+    );
+
+    if (!profileButton) return;
+
+    if (typeof window.gtag === "function") {
+        const profileId = new URL(
+            profileButton.href
+        ).searchParams.get("id");
+
+        window.gtag("event", "view_profile_click", {
+            profile_id: profileId || "unknown",
+            page_location: window.location.href
+        });
+    }
+});
+
+
+// ===============================
+// START APP
+// ===============================
+
 loadCreators();
