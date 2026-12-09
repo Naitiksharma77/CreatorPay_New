@@ -38,11 +38,13 @@ app.use(
       }
 
       const allowedOrigins = new Set();
-      if (process.env.APP_URL) {
-        try {
-          allowedOrigins.add(new URL(process.env.APP_URL).origin);
-        } catch {
-          // Ignore malformed APP_URL
+      for (const envUrl of [process.env.APP_URL, process.env.FRONTEND_URL]) {
+        if (envUrl) {
+          try {
+            allowedOrigins.add(new URL(envUrl).origin);
+          } catch {
+            // Ignore malformed URL
+          }
         }
       }
 
@@ -52,6 +54,8 @@ app.use(
           parsed.hostname === "localhost" ||
           parsed.hostname === "127.0.0.1" ||
           parsed.hostname.endsWith(".run.app") ||
+          parsed.hostname.endsWith(".vercel.app") ||
+          parsed.hostname.endsWith(".onrender.com") ||
           allowedOrigins.has(origin)
         ) {
           return callback(null, true);
@@ -1003,11 +1007,12 @@ app.post("/api/verify-payment", async (req, res) => {
         )
         .digest("hex");
 
+    const generatedBuffer = Buffer.from(generatedSignature);
+    const providedBuffer = Buffer.from(String(razorpay_signature));
+
     const isValid =
-      crypto.timingSafeEqual(
-        Buffer.from(generatedSignature),
-        Buffer.from(razorpay_signature)
-      );
+      generatedBuffer.length === providedBuffer.length &&
+      crypto.timingSafeEqual(generatedBuffer, providedBuffer);
 
     if (!isValid) {
       return sendError(
@@ -1089,7 +1094,7 @@ app.use("/api", (req, res) => {
 
 const frontendDir = path.join(__dirname, "..", "frontend");
 
-app.get("/", (req, res) => {
+app.get(["/", "/index.html"], (req, res) => {
   res.sendFile(path.join(frontendDir, "creator_home.html"));
 });
 
@@ -1100,8 +1105,12 @@ app.use(express.static(frontendDir));
 // START SERVER
 // ======================================
 
-app.listen(PORT, HOST, () => {
-  console.log(
-    `CreatorPay running on http://${HOST}:${PORT}`
-  );
-});
+if (require.main === module) {
+  app.listen(PORT, HOST, () => {
+    console.log(
+      `CreatorPay running on http://${HOST}:${PORT}`
+    );
+  });
+}
+
+module.exports = app;

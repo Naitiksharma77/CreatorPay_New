@@ -1,4 +1,5 @@
-const API_URL = "";
+const FALLBACK_API_URL = "https://creatorpay-backend.onrender.com";
+let resolvedApiBase = "";
 
 const creatorPricingGrid =
     document.getElementById("creatorPricingGrid");
@@ -7,14 +8,44 @@ const creatorPricingStatus =
     document.getElementById("creatorPricingStatus");
 
 
+async function apiFetch(path, options) {
+    const canFallback = () =>
+        resolvedApiBase === "" &&
+        typeof window !== "undefined" &&
+        window.location.origin !== FALLBACK_API_URL;
+
+    let response;
+    try {
+        response = await fetch(`${resolvedApiBase}${path}`, options);
+    } catch (networkError) {
+        if (canFallback()) {
+            resolvedApiBase = FALLBACK_API_URL;
+            return fetch(`${resolvedApiBase}${path}`, options);
+        }
+        throw networkError;
+    }
+
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    const isJson = contentType.includes("application/json");
+
+    if (canFallback() && !isJson) {
+        resolvedApiBase = FALLBACK_API_URL;
+        return fetch(`${resolvedApiBase}${path}`, options);
+    }
+
+    return response;
+}
+
+
 async function loadCreatorPricing() {
 
     try {
 
         const response =
-            await fetch(`${API_URL}/api/creators`);
+            await apiFetch("/api/creators");
 
-        if (!response.ok) {
+        const contentType = (response.headers.get("content-type") || "").toLowerCase();
+        if (!response.ok || !contentType.includes("application/json")) {
             throw new Error("Creators load नहीं हो पाए");
         }
 
@@ -56,6 +87,10 @@ async function loadCreatorPricing() {
             const price =
                 Number(creator.price || 0);
 
+            const profileHref = creator.id
+                ? `friend_profile.html?id=${encodeURIComponent(creator.id)}`
+                : "explore.html";
+
             card.innerHTML = `
 
                 <h3>
@@ -75,7 +110,7 @@ async function loadCreatorPricing() {
                 </div>
 
                 <a
-                    href="explore.html"
+                    href="${profileHref}"
                     class="creator-view-button"
                 >
                     View Mentor
@@ -104,7 +139,7 @@ async function loadCreatorPricing() {
 
 function escapeHTML(value) {
 
-    return String(value)
+    return String(value ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")

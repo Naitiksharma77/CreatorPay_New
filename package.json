@@ -7,7 +7,7 @@
     "dev": "node backend/payment_server.js",
     "start": "node backend/payment_server.js",
     "build": "node -e \"console.log('Build check passed')\"",
-    "lint": "node --check backend/payment_server.js && node --check backend/payment_config.js && node --check backend/supabase_config.js",
+    "lint": "node --check backend/payment_server.js && node --check backend/payment_config.js && node --check backend/supabase_config.js && node --check frontend/admin_creator_app.js && node --check frontend/explore_app.js && node --check frontend/friend_profile_app.js && node --check frontend/pricing_app.js && node --check frontend/creator_app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

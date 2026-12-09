@@ -80,27 +80,29 @@
 
     <script>
 
-        const savedPayment =
-            localStorage.getItem("creatorpay_payment");
+        try {
+            const savedPayment =
+                localStorage.getItem("creatorpay_payment");
 
-        if (savedPayment) {
+            if (savedPayment) {
+                const paymentDetails =
+                    JSON.parse(savedPayment);
 
-            const paymentDetails =
-                JSON.parse(savedPayment);
+                if (paymentDetails && typeof paymentDetails === "object") {
+                    if (paymentDetails.creatorName) {
+                        document.getElementById("creatorName").textContent =
+                            String(paymentDetails.creatorName);
+                    }
 
-            document.getElementById(
-                "creatorName"
-            ).textContent =
-                paymentDetails.creatorName;
-
-            document.getElementById(
-                "paymentAmount"
-            ).textContent =
-                "₹" +
-                Number(
-                    paymentDetails.amount
-                ).toLocaleString("en-IN");
-
+                    const numericAmount = Number(paymentDetails.amount);
+                    if (Number.isFinite(numericAmount) && numericAmount >= 0) {
+                        document.getElementById("paymentAmount").textContent =
+                            "₹" + numericAmount.toLocaleString("en-IN");
+                    }
+                }
+            }
+        } catch (error) {
+            console.error("Unable to parse payment summary:", error);
         }
 
     </script>

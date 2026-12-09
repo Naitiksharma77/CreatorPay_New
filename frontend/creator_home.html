@@ -2578,7 +2578,7 @@
 
 
 
-        <a href="chat.html">
+        <a href="pricing.html">
 
             <svg
                 class="fc-mobile-nav-icon"
@@ -2588,15 +2588,14 @@
                 stroke-width="1.8"
             >
 
-                <path
-                    d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.6 8.6 0 0 1-3.5-.8L4 20l1.5-3.5A7.4 7.4 0 0 1 4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5Z"
-                ></path>
+                <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3.5 13.5V4.5h9l8.1 8.1a2 2 0 0 1 0 2.8Z"></path>
+                <circle cx="8" cy="8.5" r="1.2"></circle>
 
             </svg>
 
 
             <span>
-                Chats
+                Pricing
             </span>
 
         </a>
@@ -2667,6 +2666,10 @@
             }
 
 
+            const FALLBACK_API_URL = "https://creatorpay-backend.onrender.com";
+            let resolvedApiBase = "";
+
+
             function escapeHTML(value) {
 
                 return String(value || "")
@@ -2679,16 +2682,68 @@
             }
 
 
+            function sanitizeImageUrl(url) {
+
+                const trimmed = String(url || "").trim();
+                if (!trimmed) return "";
+
+                if (trimmed.startsWith("/uploads/") || trimmed.startsWith("/avatars/")) {
+                    return `${resolvedApiBase}${trimmed}`;
+                }
+
+                try {
+                    const parsed = new URL(trimmed);
+                    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+                        return parsed.toString();
+                    }
+                } catch {
+                    return "";
+                }
+
+                return "";
+
+            }
+
+
+            async function apiFetch(path) {
+
+                const canFallback = () =>
+                    resolvedApiBase === "" &&
+                    window.location.origin !== FALLBACK_API_URL;
+
+                let res;
+                try {
+                    res = await fetch(`${resolvedApiBase}${path}`);
+                } catch (networkError) {
+                    if (canFallback()) {
+                        resolvedApiBase = FALLBACK_API_URL;
+                        return fetch(`${resolvedApiBase}${path}`);
+                    }
+                    throw networkError;
+                }
+
+                const contentType = (res.headers.get("content-type") || "").toLowerCase();
+                if (canFallback() && !contentType.includes("application/json")) {
+                    resolvedApiBase = FALLBACK_API_URL;
+                    return fetch(`${resolvedApiBase}${path}`);
+                }
+
+                return res;
+
+            }
+
+
             try {
 
 
                 const response =
-                    await fetch(
+                    await apiFetch(
                         "/api/creators"
                     );
 
 
-                if (!response.ok) {
+                const contentType = (response.headers.get("content-type") || "").toLowerCase();
+                if (!response.ok || !contentType.includes("application/json")) {
 
                     throw new Error(
                         "Unable to load profiles"
@@ -2735,8 +2790,8 @@
 
 
                 /*
-                    Only last 3 profiles are shown
-                    on the homepage.
+                    Show 3 newest profiles
+                    on the homepage (API returns created_at DESC).
 
                     Full profiles remain on explore.html.
 
@@ -2746,9 +2801,7 @@
                 */
 
                 const previewCreators =
-                    creators
-                        .slice(-3)
-                        .reverse();
+                    creators.slice(0, 3);
 
 
                 container.innerHTML =
@@ -2771,9 +2824,11 @@
 
 
                             const image =
-                                creator.profile_image ||
-                                creator.profileImage ||
-                                "";
+                                sanitizeImageUrl(
+                                    creator.profile_image ||
+                                    creator.profileImage ||
+                                    ""
+                                );
 
 
                             const safeImage =

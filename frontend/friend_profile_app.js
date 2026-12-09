@@ -1,4 +1,5 @@
-const API_URL = "";
+const FALLBACK_API_URL = "https://creatorpay-backend.onrender.com";
+let resolvedApiBase = "";
 
 const profileContent = document.getElementById("profileContent");
 
@@ -6,6 +7,83 @@ const params = new URLSearchParams(window.location.search);
 const creatorId = params.get("id");
 
 let selectedCreator = null;
+
+
+// ===============================
+// SAFE HELPERS & API RESOLUTION
+// ===============================
+
+async function apiFetch(path, options) {
+    const canFallback = () =>
+        resolvedApiBase === "" &&
+        typeof window !== "undefined" &&
+        window.location.origin !== FALLBACK_API_URL;
+
+    let response;
+    try {
+        response = await fetch(`${resolvedApiBase}${path}`, options);
+    } catch (networkError) {
+        if (canFallback()) {
+            resolvedApiBase = FALLBACK_API_URL;
+            return fetch(`${resolvedApiBase}${path}`, options);
+        }
+        throw networkError;
+    }
+
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    const isJson = contentType.includes("application/json");
+
+    if (canFallback() && !isJson) {
+        resolvedApiBase = FALLBACK_API_URL;
+        return fetch(`${resolvedApiBase}${path}`, options);
+    }
+
+    return response;
+}
+
+async function parseApiResponse(response) {
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    if (contentType.includes("application/json")) {
+        return await response.json();
+    }
+    const text = await response.text();
+    return {
+        success: false,
+        message: text || `Request failed with status ${response.status}`
+    };
+}
+
+function sanitizeImageUrl(url) {
+    const trimmed = String(url || "").trim();
+    if (!trimmed) return "default-avatar.svg";
+    if (trimmed === "default-avatar.svg") {
+        return trimmed;
+    }
+    if (trimmed.startsWith("/uploads/") || trimmed.startsWith("/avatars/")) {
+        return `${resolvedApiBase}${trimmed}`;
+    }
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.toString();
+        }
+    } catch {
+        return "default-avatar.svg";
+    }
+    return "default-avatar.svg";
+}
+
+function showPaymentFeedback(message) {
+    const el = document.getElementById("paymentFeedback");
+    if (!el) return;
+    if (!message) {
+        el.textContent = "";
+        el.hidden = true;
+        return;
+    }
+    el.textContent = message;
+    el.hidden = false;
+}
 
 
 // ===============================
@@ -19,8 +97,8 @@ async function loadProfile() {
     }
 
     try {
-        const response = await fetch(`${API_URL}/api/creators`);
-        const result = await response.json();
+        const response = await apiFetch("/api/creators");
+        const result = await parseApiResponse(response);
 
         if (!response.ok || !result.success) {
             throw new Error(
@@ -28,7 +106,8 @@ async function loadProfile() {
             );
         }
 
-        const creator = result.creators.find(
+        const creators = Array.isArray(result.creators) ? result.creators : [];
+        const creator = creators.find(
             (item) => String(item.id) === String(creatorId)
         );
 
@@ -56,9 +135,7 @@ async function loadProfile() {
 // ===============================
 
 function displayProfile(creator) {
-    const image =
-        creator.profile_image ||
-        "https://via.placeholder.com/700";
+    const image = sanitizeImageUrl(creator.profile_image);
 
     const category =
         creator.category ||
@@ -68,7 +145,7 @@ function displayProfile(creator) {
         creator.bio ||
         "Connect with this person for a personal conversation and guidance.";
 
-    const price = Number(creator.price).toLocaleString("en-IN");
+    const price = Number(creator.price || 0).toLocaleString("en-IN");
 
     profileContent.innerHTML = `
         <div class="profile-card">
@@ -119,6 +196,8 @@ function displayProfile(creator) {
                     Pay via Razorpay
                 </button>
 
+                <div id="paymentFeedback" class="payment-feedback" hidden></div>
+
                 <p class="secure-payment-text">
                     Secure payment powered by Razorpay
                 </p>
@@ -127,6 +206,16 @@ function displayProfile(creator) {
 
         </div>
     `;
+
+    const imgEl = profileContent.querySelector(".profile-image-wrapper img");
+    if (imgEl) {
+        imgEl.addEventListener("error", () => {
+            if (!imgEl.dataset.fallbackApplied) {
+                imgEl.dataset.fallbackApplied = "1";
+                imgEl.src = "default-avatar.svg";
+            }
+        });
+    }
 
     document
         .getElementById("payButton")
@@ -142,15 +231,17 @@ function displayProfile(creator) {
 // ===============================
 
 async function startRazorpayPayment() {
+    showPaymentFeedback("");
+
     if (!selectedCreator) {
-        alert("Profile information is not available.");
+        showPaymentFeedback("Profile information is not available.");
         return;
     }
 
     const amount = Number(selectedCreator.price);
 
     if (!Number.isFinite(amount) || amount <= 0) {
-        alert("Invalid creator price.");
+        showPaymentFeedback("Invalid creator price.");
         return;
     }
 
@@ -160,8 +251,8 @@ async function startRazorpayPayment() {
     payButton.textContent = "Please wait...";
 
     try {
-        const response = await fetch(
-            `${API_URL}/api/create-order`,
+        const response = await apiFetch(
+            "/api/create-order",
             {
                 method: "POST",
 
@@ -175,7 +266,7 @@ async function startRazorpayPayment() {
             }
         );
 
-        const result = await response.json();
+        const result = await parseApiResponse(response);
 
         if (!response.ok || !result.success) {
             throw new Error(
@@ -185,6 +276,18 @@ async function startRazorpayPayment() {
         }
 
         if (result.mock) {
+            try {
+                localStorage.setItem(
+                    "creatorpay_payment",
+                    JSON.stringify({
+                        creatorName: selectedCreator.name,
+                        amount: selectedCreator.price,
+                        paymentId: result.order?.id || "mock_payment"
+                    })
+                );
+            } catch {
+                // Ignore storage failures
+            }
             window.location.href = "payment_success.html";
             return;
         }
@@ -209,18 +312,49 @@ async function startRazorpayPayment() {
 
             order_id: result.order.id,
 
-            handler: function (paymentResponse) {
-                alert(
-                    "Payment successful!\n\nPayment ID: " +
-                    paymentResponse.razorpay_payment_id
-                );
+            handler: async function (paymentResponse) {
+                try {
+                    const verifyRes = await apiFetch("/api/verify-payment", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            razorpay_order_id: paymentResponse.razorpay_order_id,
+                            razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                            razorpay_signature: paymentResponse.razorpay_signature
+                        })
+                    });
 
-                console.log(
-                    "Payment response:",
-                    paymentResponse
-                );
+                    const verifyResult = await parseApiResponse(verifyRes);
 
-                resetPayButton();
+                    if (!verifyRes.ok || !verifyResult.success) {
+                        throw new Error(
+                            verifyResult.message || "Payment verification failed."
+                        );
+                    }
+
+                    try {
+                        localStorage.setItem(
+                            "creatorpay_payment",
+                            JSON.stringify({
+                                creatorName: selectedCreator.name,
+                                amount: selectedCreator.price,
+                                paymentId: paymentResponse.razorpay_payment_id
+                            })
+                        );
+                    } catch {
+                        // Ignore storage failures
+                    }
+
+                    window.location.href = "payment_success.html";
+                } catch (verifyError) {
+                    console.error("Payment verification error:", verifyError);
+                    showPaymentFeedback(
+                        verifyError.message || "Unable to verify payment."
+                    );
+                    resetPayButton();
+                }
             },
 
             notes: {
@@ -251,8 +385,8 @@ async function startRazorpayPayment() {
                     response.error
                 );
 
-                alert(
-                    response.error.description ||
+                showPaymentFeedback(
+                    response.error?.description ||
                     "Payment failed. Please try again."
                 );
 
@@ -268,7 +402,7 @@ async function startRazorpayPayment() {
             error
         );
 
-        alert(
+        showPaymentFeedback(
             error.message ||
             "Unable to start payment."
         );
@@ -323,7 +457,7 @@ function showError(message) {
 // ===============================
 
 function escapeHTML(value) {
-    return String(value)
+    return String(value ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")

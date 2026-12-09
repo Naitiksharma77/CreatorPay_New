@@ -328,6 +328,20 @@ a {
     text-align: center;
 }
 
+.payment-feedback {
+    margin-top: 14px;
+    padding: 12px 14px;
+
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
 
 /* ===============================
    LOADING AND ERROR STATES

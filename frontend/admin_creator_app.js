@@ -1,4 +1,5 @@
-const API_URL = "";
+const FALLBACK_API_URL = "https://creatorpay-backend.onrender.com";
+let resolvedApiBase = "";
 
 let allCreators = [];
 let pendingDeleteId = null;
@@ -25,8 +26,36 @@ const creatorCount = document.getElementById("creatorCount");
 
 
 // ===============================
-// SAFE HELPERS
+// SAFE HELPERS & API RESOLUTION
 // ===============================
+
+async function apiFetch(path, options) {
+    const canFallback = () =>
+        resolvedApiBase === "" &&
+        typeof window !== "undefined" &&
+        window.location.origin !== FALLBACK_API_URL;
+
+    let response;
+    try {
+        response = await fetch(`${resolvedApiBase}${path}`, options);
+    } catch (networkError) {
+        if (canFallback()) {
+            resolvedApiBase = FALLBACK_API_URL;
+            return fetch(`${resolvedApiBase}${path}`, options);
+        }
+        throw networkError;
+    }
+
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    const isJson = contentType.includes("application/json");
+
+    if (canFallback() && !isJson) {
+        resolvedApiBase = FALLBACK_API_URL;
+        return fetch(`${resolvedApiBase}${path}`, options);
+    }
+
+    return response;
+}
 
 function escapeHTML(value) {
     return String(value ?? "")
@@ -40,8 +69,11 @@ function escapeHTML(value) {
 function sanitizeImageUrl(url) {
     const trimmed = String(url || "").trim();
     if (!trimmed) return "";
-    if (trimmed.startsWith("/uploads/") || trimmed.startsWith("/avatars/")) {
+    if (trimmed === "default-avatar.svg") {
         return trimmed;
+    }
+    if (trimmed.startsWith("/uploads/") || trimmed.startsWith("/avatars/")) {
+        return `${resolvedApiBase}${trimmed}`;
     }
     try {
         const parsed = new URL(trimmed);
@@ -119,7 +151,7 @@ editCreatorModal.addEventListener("click", (event) => {
 
 async function loadCreators() {
     try {
-        const response = await fetch(`${API_URL}/api/creators`);
+        const response = await apiFetch("/api/creators");
         const result = await parseApiResponse(response);
 
         if (!response.ok || !result.success) {
@@ -201,6 +233,18 @@ function displayCreators(creators) {
         })
         .join("");
 }
+
+creatorList.addEventListener("error", (event) => {
+    const target = event.target;
+    if (
+        target &&
+        target.tagName === "IMG" &&
+        !target.dataset.fallbackApplied
+    ) {
+        target.dataset.fallbackApplied = "1";
+        target.src = "default-avatar.svg";
+    }
+}, true);
 
 creatorList.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
@@ -301,7 +345,7 @@ async function uploadProfileImage(file) {
     const imageFormData = new FormData();
     imageFormData.append("profile_image", file);
 
-    const uploadResponse = await fetch(`${API_URL}/api/upload-creator-image`, {
+    const uploadResponse = await apiFetch("/api/upload-creator-image", {
         method: "POST",
         body: imageFormData
     });
@@ -345,7 +389,7 @@ creatorForm.addEventListener("submit", async (event) => {
             profileImageUrl = await uploadProfileImage(imageFile);
         }
 
-        const response = await fetch(`${API_URL}/api/creators`, {
+        const response = await apiFetch("/api/creators", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -435,8 +479,8 @@ editCreatorForm.addEventListener("submit", async (event) => {
             }
         }
 
-        const response = await fetch(
-            `${API_URL}/api/creators/${encodeURIComponent(id)}`,
+        const response = await apiFetch(
+            `/api/creators/${encodeURIComponent(id)}`,
             {
                 method: "PUT",
                 headers: {
@@ -486,8 +530,8 @@ async function deleteCreator(id) {
     clearBanner(adminStatusBanner);
 
     try {
-        const response = await fetch(
-            `${API_URL}/api/creators/${encodeURIComponent(id)}`,
+        const response = await apiFetch(
+            `/api/creators/${encodeURIComponent(id)}`,
             {
                 method: "DELETE"
             }
