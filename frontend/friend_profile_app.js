@@ -1,4 +1,4 @@
-const API_URL = "https://creatorpay-backend.onrender.com";
+const API_URL = "";
 
 const profileContent = document.getElementById("profileContent");
 
@@ -29,7 +29,7 @@ async function loadProfile() {
         }
 
         const creator = result.creators.find(
-            (item) => item.id === creatorId
+            (item) => String(item.id) === String(creatorId)
         );
 
         if (!creator) {
@@ -182,6 +182,11 @@ async function startRazorpayPayment() {
                 result.message ||
                 "Unable to create Razorpay order."
             );
+        }
+
+        if (result.mock) {
+            window.location.href = "payment_success.html";
+            return;
         }
 
         if (typeof Razorpay === "undefined") {

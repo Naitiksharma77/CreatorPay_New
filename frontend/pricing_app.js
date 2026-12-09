@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000";
+const API_URL = "";
 
 const creatorPricingGrid =
     document.getElementById("creatorPricingGrid");
@@ -18,7 +18,10 @@ async function loadCreatorPricing() {
             throw new Error("Creators load नहीं हो पाए");
         }
 
-        const creators = await response.json();
+        const result = await response.json();
+        const creators = Array.isArray(result)
+            ? result
+            : (Array.isArray(result.creators) ? result.creators : []);
 
         creatorPricingGrid.innerHTML = "";
 

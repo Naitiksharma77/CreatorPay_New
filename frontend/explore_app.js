@@ -1,4 +1,4 @@
-const API_URL = "https://creatorpay-backend.onrender.com";
+const API_URL = "";
 
 const creatorList = document.getElementById("creatorList");
 const creatorCount = document.getElementById("creatorCount");

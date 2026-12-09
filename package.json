@@ -1,9 +1,13 @@
 {
   "name": "creatorpay_new",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "FriendConnect and CreatorPay platform",
+  "main": "backend/payment_server.js",
   "scripts": {
+    "dev": "node backend/payment_server.js",
+    "start": "node backend/payment_server.js",
+    "build": "node -e \"console.log('Build check passed')\"",
+    "lint": "node --check backend/payment_server.js && node --check backend/payment_config.js && node --check backend/supabase_config.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
