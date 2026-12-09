@@ -20,14 +20,6 @@
 
         <div class="admin-header-right">
             <span>Admin Dashboard</span>
-            <button
-                id="adminLogoutButton"
-                class="logout-button"
-                type="button"
-                hidden
-            >
-                Sign Out
-            </button>
         </div>
 
     </header>
@@ -35,41 +27,7 @@
 
     <main class="admin-container">
 
-        <!-- Admin Authentication Gate -->
-        <section id="adminAuthGate" class="admin-auth-card" hidden>
-            <p id="authEyebrow" class="eyebrow">ADMIN ACCESS</p>
-            <h1 id="authHeading">Sign In</h1>
-            <p id="authDescription" class="page-description">
-                Enter your administrator passcode to manage creator profiles.
-            </p>
-
-            <div id="authErrorBanner" class="modal-feedback error" hidden></div>
-
-            <form id="adminAuthForm" class="auth-form">
-                <div class="form-group">
-                    <label for="adminPasscodeInput">Administrator Passcode</label>
-                    <input
-                        type="password"
-                        id="adminPasscodeInput"
-                        placeholder="Enter passcode"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
-
-                <button
-                    id="adminAuthSubmit"
-                    type="submit"
-                    class="save-button"
-                >
-                    Sign In
-                </button>
-            </form>
-        </section>
-
-
-        <!-- Main Admin Dashboard -->
-        <div id="adminDashboardContent" hidden>
+        <div id="adminDashboardContent">
 
             <div class="page-top">
 

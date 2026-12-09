@@ -406,47 +406,7 @@ body {
     }
 }
 
-/* Auth gate & inline feedback */
-
-.admin-header-right {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.logout-button {
-    border: 1px solid #dddddd;
-    background: #ffffff;
-    color: #171717;
-    padding: 7px 12px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.logout-button:hover {
-    background: #f5f5f5;
-}
-
-.admin-auth-card {
-    max-width: 460px;
-    margin: 40px auto;
-    background: #ffffff;
-    border: 1px solid #e8e8e8;
-    border-radius: 14px;
-    padding: 32px;
-}
-
-.admin-auth-card h1 {
-    font-size: 28px;
-    letter-spacing: -0.8px;
-    margin-bottom: 8px;
-}
-
-.auth-form {
-    margin-top: 20px;
-}
+/* Inline feedback & photo preview */
 
 .admin-status-banner,
 .modal-feedback {

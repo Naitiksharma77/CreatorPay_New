@@ -15,13 +15,6 @@ app.set("trust proxy", true);
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";
 
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
-const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
-const revokedTokens = new Set();
-
-let claimedAdminCredential = null;
-
 const ALLOWED_IMAGE_MIME_TYPES = {
   "image/jpeg": "jpg",
   "image/jpg": "jpg",
@@ -251,261 +244,6 @@ function mapSupabaseError(error, fallbackMessage) {
 
 
 // ======================================
-// ADMIN AUTHENTICATION HELPERS
-// ======================================
-
-function getConfiguredAdminPasscode() {
-  return (
-    process.env.ADMIN_PASSCODE ||
-    process.env.ADMIN_PASSWORD ||
-    ""
-  ).trim();
-}
-
-
-function hashPasscode(passcode, saltHex) {
-  return crypto.scryptSync(passcode, saltHex, 64).toString("hex");
-}
-
-
-function verifyPasscode(candidate) {
-  const configuredPasscode = getConfiguredAdminPasscode();
-
-  if (configuredPasscode) {
-    const candidateDigest = crypto
-      .createHash("sha256")
-      .update(String(candidate))
-      .digest();
-    const expectedDigest = crypto
-      .createHash("sha256")
-      .update(configuredPasscode)
-      .digest();
-    return crypto.timingSafeEqual(candidateDigest, expectedDigest);
-  }
-
-  if (!claimedAdminCredential) {
-    return false;
-  }
-
-  const candidateHash = Buffer.from(
-    hashPasscode(String(candidate), claimedAdminCredential.salt),
-    "hex"
-  );
-  const storedHash = Buffer.from(claimedAdminCredential.hash, "hex");
-
-  if (candidateHash.length !== storedHash.length) {
-    return false;
-  }
-
-  return crypto.timingSafeEqual(candidateHash, storedHash);
-}
-
-
-function issueAdminToken() {
-  const payload = {
-    role: "admin",
-    jti: crypto.randomBytes(12).toString("hex"),
-    exp: Date.now() + SESSION_TTL_MS
-  };
-
-  const encodedPayload = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signature = crypto
-    .createHmac("sha256", SESSION_SECRET)
-    .update(encodedPayload)
-    .digest("base64url");
-
-  return `${encodedPayload}.${signature}`;
-}
-
-
-function verifyBearerToken(req) {
-  const authHeader = req.headers.authorization || "";
-  if (!authHeader.startsWith("Bearer ")) {
-    return null;
-  }
-
-  const token = authHeader.slice(7).trim();
-  if (!token || revokedTokens.has(token)) {
-    return null;
-  }
-
-  const parts = token.split(".");
-  if (parts.length !== 2) {
-    return null;
-  }
-
-  const [encodedPayload, signature] = parts;
-  const expectedSig = crypto
-    .createHmac("sha256", SESSION_SECRET)
-    .update(encodedPayload)
-    .digest("base64url");
-
-  const sigBuf = Buffer.from(signature);
-  const expectedBuf = Buffer.from(expectedSig);
-
-  if (
-    sigBuf.length !== expectedBuf.length ||
-    !crypto.timingSafeEqual(sigBuf, expectedBuf)
-  ) {
-    return null;
-  }
-
-  try {
-    const payload = JSON.parse(
-      Buffer.from(encodedPayload, "base64url").toString("utf8")
-    );
-    if (
-      !payload ||
-      payload.role !== "admin" ||
-      typeof payload.exp !== "number" ||
-      payload.exp < Date.now()
-    ) {
-      return null;
-    }
-    return { token, payload };
-  } catch {
-    return null;
-  }
-}
-
-
-function requireAdmin(req, res, next) {
-  const session = verifyBearerToken(req);
-
-  if (!session) {
-    return sendError(
-      res,
-      401,
-      "Unauthorized administrator. Please sign in to modify creator records.",
-      null,
-      "UNAUTHORIZED"
-    );
-  }
-
-  req.adminSession = session;
-  return next();
-}
-
-
-// ======================================
-// ADMIN AUTH ROUTES
-// ======================================
-
-app.get("/api/admin/auth-status", (req, res) => {
-  const configuredPasscode = getConfiguredAdminPasscode();
-  const session = verifyBearerToken(req);
-
-  res.json({
-    success: true,
-    mode: configuredPasscode
-      ? "env"
-      : claimedAdminCredential
-        ? "claimed"
-        : "setup_required",
-    authenticated: Boolean(session)
-  });
-});
-
-
-app.post("/api/admin/setup", (req, res) => {
-  if (getConfiguredAdminPasscode() || claimedAdminCredential) {
-    return sendError(
-      res,
-      409,
-      "Admin passcode is already configured. Please sign in.",
-      null,
-      "ADMIN_ALREADY_CONFIGURED"
-    );
-  }
-
-  const passcode = typeof req.body?.passcode === "string"
-    ? req.body.passcode.trim()
-    : "";
-
-  if (passcode.length < 6) {
-    return sendError(
-      res,
-      400,
-      "Passcode must be at least 6 characters long.",
-      null,
-      "INVALID_PASSCODE"
-    );
-  }
-
-  const salt = crypto.randomBytes(16).toString("hex");
-  const hash = hashPasscode(passcode, salt);
-  claimedAdminCredential = { salt, hash };
-
-  const token = issueAdminToken();
-
-  return res.json({
-    success: true,
-    message: "Admin passcode configured successfully.",
-    token
-  });
-});
-
-
-app.post("/api/admin/login", (req, res) => {
-  const configuredPasscode = getConfiguredAdminPasscode();
-
-  if (!configuredPasscode && !claimedAdminCredential) {
-    return sendError(
-      res,
-      409,
-      "Admin passcode has not been set up yet.",
-      null,
-      "SETUP_REQUIRED"
-    );
-  }
-
-  const passcode = typeof req.body?.passcode === "string"
-    ? req.body.passcode.trim()
-    : "";
-
-  if (!passcode) {
-    return sendError(
-      res,
-      400,
-      "Admin passcode is required.",
-      null,
-      "PASSCODE_REQUIRED"
-    );
-  }
-
-  if (!verifyPasscode(passcode)) {
-    return sendError(
-      res,
-      401,
-      "Unauthorized administrator: incorrect passcode.",
-      null,
-      "UNAUTHORIZED"
-    );
-  }
-
-  const token = issueAdminToken();
-
-  return res.json({
-    success: true,
-    message: "Signed in successfully.",
-    token
-  });
-});
-
-
-app.post("/api/admin/logout", (req, res) => {
-  const session = verifyBearerToken(req);
-  if (session) {
-    revokedTokens.add(session.token);
-  }
-  return res.json({
-    success: true,
-    message: "Signed out successfully."
-  });
-});
-
-
-// ======================================
 // BACKEND STATUS
 // ======================================
 
@@ -570,7 +308,6 @@ app.get("/api/creators", async (req, res) => {
 
 app.post(
   "/api/upload-creator-image",
-  requireAdmin,
   (req, res, next) => {
     upload.single("profile_image")(req, res, (err) => {
       if (err) {
@@ -698,7 +435,7 @@ app.post(
 // ADD CREATOR
 // ======================================
 
-app.post("/api/creators", requireAdmin, async (req, res) => {
+app.post("/api/creators", async (req, res) => {
   try {
     const {
       name,
@@ -860,7 +597,7 @@ app.post("/api/creators", requireAdmin, async (req, res) => {
 // UPDATE CREATOR
 // ======================================
 
-app.put("/api/creators/:id", requireAdmin, async (req, res) => {
+app.put("/api/creators/:id", async (req, res) => {
   try {
     const creatorId = validateCreatorId(req.params.id);
 
@@ -1058,7 +795,7 @@ app.put("/api/creators/:id", requireAdmin, async (req, res) => {
 // DELETE CREATOR
 // ======================================
 
-app.delete("/api/creators/:id", requireAdmin, async (req, res) => {
+app.delete("/api/creators/:id", async (req, res) => {
   try {
     const creatorId = validateCreatorId(req.params.id);
 

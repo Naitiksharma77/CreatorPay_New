@@ -1,21 +1,8 @@
 const API_URL = "";
 
 let allCreators = [];
-let adminToken = null;
-let authMode = "login";
 let pendingDeleteId = null;
 
-const adminAuthGate = document.getElementById("adminAuthGate");
-const authEyebrow = document.getElementById("authEyebrow");
-const authHeading = document.getElementById("authHeading");
-const authDescription = document.getElementById("authDescription");
-const authErrorBanner = document.getElementById("authErrorBanner");
-const adminAuthForm = document.getElementById("adminAuthForm");
-const adminPasscodeInput = document.getElementById("adminPasscodeInput");
-const adminAuthSubmit = document.getElementById("adminAuthSubmit");
-
-const adminDashboardContent = document.getElementById("adminDashboardContent");
-const adminLogoutButton = document.getElementById("adminLogoutButton");
 const adminStatusBanner = document.getElementById("adminStatusBanner");
 
 const editCreatorModal = document.getElementById("editCreatorModal");
@@ -94,146 +81,6 @@ function clearBanner(element) {
     element.textContent = "";
     element.hidden = true;
 }
-
-function getAuthHeaders(extra = {}) {
-    const headers = { ...extra };
-    if (adminToken) {
-        headers.Authorization = `Bearer ${adminToken}`;
-    }
-    return headers;
-}
-
-
-// ===============================
-// AUTHENTICATION FLOW
-// ===============================
-
-function renderAuthView(mode, errorMessage = "") {
-    authMode = mode;
-    adminAuthGate.hidden = false;
-    adminDashboardContent.hidden = true;
-    adminLogoutButton.hidden = true;
-    clearBanner(adminStatusBanner);
-
-    if (mode === "setup_required") {
-        authEyebrow.textContent = "FIRST-TIME SETUP";
-        authHeading.textContent = "Set Admin Passcode";
-        authDescription.textContent =
-            "Create an administrator passcode (at least 6 characters) to protect creator management.";
-        adminAuthSubmit.textContent = "Save Passcode & Continue";
-        adminPasscodeInput.setAttribute("autocomplete", "new-password");
-    } else {
-        authEyebrow.textContent = "ADMIN ACCESS";
-        authHeading.textContent = "Admin Sign In";
-        authDescription.textContent =
-            "Enter your administrator passcode to add, edit, or delete creator profiles.";
-        adminAuthSubmit.textContent = "Sign In";
-        adminPasscodeInput.setAttribute("autocomplete", "current-password");
-    }
-
-    if (errorMessage) {
-        showBanner(authErrorBanner, errorMessage, "error");
-    } else {
-        clearBanner(authErrorBanner);
-    }
-}
-
-function renderDashboardView() {
-    adminAuthGate.hidden = true;
-    adminDashboardContent.hidden = false;
-    adminLogoutButton.hidden = false;
-    clearBanner(authErrorBanner);
-    loadCreators();
-}
-
-async function checkAuthStatus() {
-    try {
-        const response = await fetch(`${API_URL}/api/admin/auth-status`, {
-            headers: getAuthHeaders()
-        });
-        const result = await parseApiResponse(response);
-
-        if (response.ok && result.success && result.authenticated) {
-            renderDashboardView();
-            return;
-        }
-
-        adminToken = null;
-        renderAuthView(result.mode || "login");
-    } catch (error) {
-        console.error("Auth check failed:", error);
-        renderAuthView("login", "Unable to reach the backend server.");
-    }
-}
-
-function handleUnauthorized(message) {
-    adminToken = null;
-    creatorModal.classList.remove("active");
-    editCreatorModal.classList.remove("active");
-    renderAuthView(
-        "login",
-        message || "Unauthorized administrator. Please sign in again."
-    );
-}
-
-adminAuthForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    clearBanner(authErrorBanner);
-
-    const passcode = adminPasscodeInput.value.trim();
-    if (!passcode) {
-        showBanner(authErrorBanner, "Please enter a passcode.", "error");
-        return;
-    }
-
-    const endpoint =
-        authMode === "setup_required"
-            ? "/api/admin/setup"
-            : "/api/admin/login";
-
-    adminAuthSubmit.disabled = true;
-
-    try {
-        const response = await fetch(`${API_URL}${endpoint}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ passcode })
-        });
-
-        const result = await parseApiResponse(response);
-
-        if (!response.ok || !result.success || !result.token) {
-            throw new Error(result.message || "Authentication failed.");
-        }
-
-        adminToken = result.token;
-        adminPasscodeInput.value = "";
-        renderDashboardView();
-    } catch (error) {
-        showBanner(
-            authErrorBanner,
-            error.message || "Authentication failed.",
-            "error"
-        );
-    } finally {
-        adminAuthSubmit.disabled = false;
-    }
-});
-
-adminLogoutButton.addEventListener("click", async () => {
-    try {
-        await fetch(`${API_URL}/api/admin/logout`, {
-            method: "POST",
-            headers: getAuthHeaders()
-        });
-    } catch {
-        // Ignore network errors on sign out
-    }
-    adminToken = null;
-    renderAuthView("login");
-});
 
 
 // ===============================
@@ -456,17 +303,8 @@ async function uploadProfileImage(file) {
 
     const uploadResponse = await fetch(`${API_URL}/api/upload-creator-image`, {
         method: "POST",
-        headers: getAuthHeaders(),
         body: imageFormData
     });
-
-    if (uploadResponse.status === 401) {
-        const unauthorizedResult = await parseApiResponse(uploadResponse);
-        handleUnauthorized(unauthorizedResult.message);
-        throw new Error(
-            unauthorizedResult.message || "Unauthorized administrator."
-        );
-    }
 
     const uploadResult = await parseApiResponse(uploadResponse);
 
@@ -509,9 +347,9 @@ creatorForm.addEventListener("submit", async (event) => {
 
         const response = await fetch(`${API_URL}/api/creators`, {
             method: "POST",
-            headers: getAuthHeaders({
+            headers: {
                 "Content-Type": "application/json"
-            }),
+            },
             body: JSON.stringify({
                 name,
                 category,
@@ -522,12 +360,6 @@ creatorForm.addEventListener("submit", async (event) => {
                 profile_image: profileImageUrl
             })
         });
-
-        if (response.status === 401) {
-            const unauthorizedResult = await parseApiResponse(response);
-            handleUnauthorized(unauthorizedResult.message);
-            return;
-        }
 
         const result = await parseApiResponse(response);
 
@@ -607,18 +439,12 @@ editCreatorForm.addEventListener("submit", async (event) => {
             `${API_URL}/api/creators/${encodeURIComponent(id)}`,
             {
                 method: "PUT",
-                headers: getAuthHeaders({
+                headers: {
                     "Content-Type": "application/json"
-                }),
+                },
                 body: JSON.stringify(updatedCreatorData)
             }
         );
-
-        if (response.status === 401) {
-            const unauthorizedResult = await parseApiResponse(response);
-            handleUnauthorized(unauthorizedResult.message);
-            return;
-        }
 
         const result = await parseApiResponse(response);
 
@@ -663,16 +489,9 @@ async function deleteCreator(id) {
         const response = await fetch(
             `${API_URL}/api/creators/${encodeURIComponent(id)}`,
             {
-                method: "DELETE",
-                headers: getAuthHeaders()
+                method: "DELETE"
             }
         );
-
-        if (response.status === 401) {
-            const unauthorizedResult = await parseApiResponse(response);
-            handleUnauthorized(unauthorizedResult.message);
-            return;
-        }
 
         const result = await parseApiResponse(response);
 
@@ -697,5 +516,5 @@ async function deleteCreator(id) {
 }
 
 
-// Initialize admin page
-checkAuthStatus();
+// Load creators when page opens
+loadCreators();
