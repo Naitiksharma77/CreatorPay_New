@@ -193,7 +193,7 @@ function displayProfile(creator) {
                     id="payButton"
                     type="button"
                 >
-                    Pay via Razorpay
+                    Pay &amp; Chat
                 </button>
 
                 <div id="paymentFeedback" class="payment-feedback" hidden></div>
@@ -427,7 +427,7 @@ function resetPayButton() {
     payButton.disabled = false;
 
     payButton.textContent =
-        "Pay via Razorpay";
+        "Pay & Chat";
 }
 
 
